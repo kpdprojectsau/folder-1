@@ -10,7 +10,7 @@ The website remains a static GitHub Pages site for `https://kpdprojects.com.au/`
 - Draft projects are never included in the public build.
 - Empty or hidden categories are not displayed.
 - A project may use several categories without creating duplicate cards or pages.
-- The homepage selects up to three featured projects and prioritises a spread of primary categories.
+- The homepage groups published projects by category and highlights the chosen primary job first.
 
 Visitors need no third-party layout or image-processing library. The build uses pinned Sharp 0.35.5 to create compressed, correctly oriented WebP copies of each project photo automatically. Original uploads stay in `assets/projects/`; generated website sizes go into `dist/client/assets/generated/`. Photo shapes are preserved, thumbnails have sensible height limits, and galleries are lazy-loaded.
 
@@ -45,7 +45,7 @@ Do not add a completion date when it is unknown. Optional fields disappear from 
 
 ### 4. Change the featured projects
 
-Open a project and switch **Feature on homepage** on or off. Use **Display order** to control priority. The homepage shows no more than three and favours one project from each primary category before filling extra spaces.
+Open **Portfolio settings → Categories** and edit a category. Choose a published project from that category under **Primary job** to highlight it first. Add projects to **Job order** and drag them into position. The other jobs follow in **Display order**. Publish to update the homepage and category view.
 
 ### 5. Preview and publish changes
 

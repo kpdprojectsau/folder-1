@@ -48,6 +48,22 @@ collections:
                 widget: number
                 value_type: int
                 min: 1
+              - label: Primary job
+                name: primary_job
+                widget: relation
+                collection: projects
+                search_fields: [title, location]
+                display_fields: [title, location]
+                value_field: slug
+                required: false
+                hint: Choose a published job in this category to highlight first.
+              - label: Job order
+                name: job_order
+                widget: list
+                required: false
+                default: []
+                hint: Add jobs from this category and drag them into order. Other jobs follow by display order.
+                field: { label: Job, name: job, widget: relation, collection: projects, search_fields: [title, location], display_fields: [title, location], value_field: slug }
               - label: Show category
                 name: visible
                 widget: boolean
@@ -73,9 +89,6 @@ collections:
       - label: Drafts
         field: status
         pattern: draft
-      - label: Featured
-        field: featured
-        pattern: "true"
     fields:
       - label: Project title
         name: title
@@ -184,11 +197,6 @@ collections:
           - { label: After photo, name: after_image, widget: image, choose_url: false, hint: "JPEG, PNG or WebP; HEIC must be exported as JPEG.", media_library: { config: { max_file_size: 12000000 } } }
           - { label: After alternative text, name: after_alt, widget: string }
           - { label: After caption, name: after_caption, widget: string, default: After, required: false }
-      - label: Feature on homepage
-        name: featured
-        widget: boolean
-        default: false
-        hint: The homepage shows up to three featured projects with a spread across primary categories.
       - label: Display order
         name: display_order
         widget: number

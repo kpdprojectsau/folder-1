@@ -4,22 +4,25 @@
       "slug": "outdoor-works",
       "name": "Outdoor works",
       "description": "Paths, sheds and practical outdoor improvements.",
-      "order": 1,
-      "visible": true
+      "order": 2,
+      "visible": true,
+      "primary_job": "side-access-path-upgrade-gordon"
     },
     {
       "slug": "tiling",
-      "name": "Tiling",
+      "name": "Tiling projects",
       "description": "Outdoor tiling, repairs and refreshed finishes.",
-      "order": 2,
-      "visible": true
+      "order": 1,
+      "visible": true,
+      "primary_job": "outdoor-staircase-tile-repair-epping"
     },
     {
       "slug": "commercial-works",
       "name": "Commercial works",
       "description": "Practical commercial demolition and site preparation.",
       "order": 3,
-      "visible": true
+      "visible": true,
+      "primary_job": "commercial-demolition-removal-newtown"
     }
   ]
 }

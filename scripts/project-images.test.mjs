@@ -96,7 +96,7 @@ test("a newly added job with mixed photos builds without template edits", async 
     }
     await symlink(path.join(repository, "node_modules"), path.join(site, "node_modules"), "dir");
     await cp(path.join(fixtureRoot, "assets"), path.join(site, "assets"), { recursive: true });
-    for (const file of ["kpd-logo-dark.jpeg", "kpd-projects-hero.png", "kpd-projects-hero.jpg", "kpd-projects-hero-960.jpg"]) {
+    for (const file of ["kpd-logo-dark.jpeg", "kpd-logo-light.jpeg", "instagram.svg", "tiktok.svg", "kpd-day.webp", "kpd-night.webp", "kpd-projects-hero.png", "kpd-projects-hero.jpg", "kpd-projects-hero-960.jpg"]) {
       await cp(path.join(repository, "assets", file), path.join(site, "assets", file));
     }
     await writeFile(path.join(site, "content/categories.json"), JSON.stringify({ categories: [

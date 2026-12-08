@@ -5,35 +5,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
     <title>Quote request received | KPD Projects</title>
-    <link rel="icon" href="assets/kpd-logo-dark.jpeg">
-    <link rel="stylesheet" href="styles.css?v=3">
+    <link rel="icon" href="assets/kpd-night.webp">
+    <link rel="stylesheet" href="styles.css?v=kpd-ink2">
   </head>
   <body class="thanks-page">
     <main class="thanks-card" data-thanks-card hidden>
-      <img src="assets/kpd-logo-dark.jpeg" alt="KPD Projects" width="1254" height="1254">
+      <img src="assets/kpd-night.webp" alt="KPD Projects" width="1254" height="1254">
       <p class="eyebrow">Request received</p>
       <h1>Thanks for getting in touch.</h1>
-      <p>KPD Projects has received your quote request and job details.</p>
-      <a class="button button-primary" href="./">Return to KPD Projects</a>
+      <p>We’ve received your quote request and job details.</p>
+      <a class="button button-primary" href="./" target="_top">Return to our homepage</a>
     </main>
     <noscript>
       <main class="thanks-card">
-        <h1>Return to KPD Projects</h1>
+        <h1>Return to our homepage</h1>
         <p>Please return to the quote form to check or send your request.</p>
-        <a class="button button-primary" href="./#contact">Go to the quote form</a>
+        <a class="button button-primary" href="/enquiry/" target="_top">Go to the quote form</a>
       </main>
     </noscript>
     <script>
-      const submittedAt = Number(sessionStorage.getItem("kpdQuoteSubmittedAt") || 0);
-      const isRecentSubmission = Date.now() - submittedAt < 10 * 60 * 1000;
-
-      if (isRecentSubmission) {
+      let submittedAt = 0;
+      try {
+        submittedAt = Number(sessionStorage.getItem("kpdQuoteSubmittedAt"));
         sessionStorage.removeItem("kpdQuoteSubmittedAt");
         sessionStorage.removeItem("kpdQuoteDraft");
-        document.querySelector("[data-thanks-card]").hidden = false;
-      } else {
-        window.location.replace("./#contact");
+      } catch { /* Cross-site return pages may have no tab storage. */ }
+      const formServiceReturn = /^https:\/\/(?:script\.google\.com|[a-z0-9.-]*script\.googleusercontent\.com)\//i.test(document.referrer);
+      const card = document.querySelector("[data-thanks-card]");
+      if (!formServiceReturn && Date.now() - submittedAt >= 10 * 60 * 1000) {
+        card.querySelector(".eyebrow").textContent = "Project enquiries";
+        card.querySelector("h1").textContent = "Get in touch";
+        card.querySelector("p:not(.eyebrow)").textContent = "Tell us about your job using our enquiry form.";
+        const link = card.querySelector("a");
+        link.href = "/enquiry/";
+        link.textContent = "Open the enquiry form";
       }
+      card.hidden = false;
     </script>
   </body>
 </html>

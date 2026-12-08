@@ -538,3 +538,43 @@ if (form instanceof HTMLFormElement) {
     }
   });
 }
+
+const quoteEnquiry = document.querySelector("#quote-enquiry");
+if (quoteEnquiry) {
+  const method = quoteEnquiry.elements.preferred_contact_method;
+  const submit = quoteEnquiry.querySelector("#quote-submit");
+  const updateReply = () => {
+    quoteEnquiry.elements.email.required = method.value === "email";
+    quoteEnquiry.elements.phone.required = method.value !== "email";
+  };
+  quoteEnquiry.action = KPD_FORMS_ENDPOINT;
+  method.addEventListener("change", updateReply);
+  updateReply();
+  submit.disabled = false;
+  quoteEnquiry.addEventListener("formdata", event => {
+    // Preserve these details in the ten-column enquiries register.
+    const data = event.formData;
+    const details = [["Phone", "phone"], ["Property type", "property_type"], ["Urgency", "urgency"], ["Preferred contact method", "preferred_contact_method"]];
+    const context = details.filter(([, key]) => data.get(key)).map(([label, key]) => label + ": " + data.get(key));
+    data.set("brief_description", [data.get("brief_description"), ...context].join("\n"));
+    // The deployed spreadsheet service parses unspaced phone numbers as numbers.
+    // A dialling space keeps the leading zero or international prefix in its cell.
+    const phone = String(data.get("phone") || "").trim();
+    if (/^04\d{8}$/.test(phone)) {
+      data.set("phone", phone.replace(/^(\d{4})(\d{3})(\d{3})$/, "$1 $2 $3"));
+    } else if (/^\+?\d{7,15}$/.test(phone)) {
+      data.set("phone", phone.slice(0, -4) + " " + phone.slice(-4));
+    }
+  });
+  quoteEnquiry.addEventListener("submit", event => {
+    if (submit.disabled) { event.preventDefault(); return; }
+    writeSession("kpdQuoteSubmittedAt", String(Date.now()));
+    submit.disabled = true;
+    quoteEnquiry.querySelector("output").textContent = "Sending your quote request…";
+  });
+  window.addEventListener("pageshow", () => {
+    submit.disabled = false;
+    updateReply();
+    quoteEnquiry.querySelector("output").textContent = "";
+  });
+}

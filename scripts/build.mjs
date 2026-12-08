@@ -75,6 +75,14 @@ const visibleCategories = categoryFiles
   .sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.name.localeCompare(b.name));
 const categoryBySlug = new Map(categoryFiles.map((category) => [category.slug, category]));
 
+// Category settings refer to published job slugs. Stale and draft references drop out.
+const orderedJobs = new Map(visibleCategories.map(category => {
+  const members = publishedProjects.filter(project => project.categories.includes(category.slug));
+  const bySlug = new Map(members.map(job => [job.slug, job]));
+  const slugs = new Set([category.primary_job, ...(category.job_order || []), ...bySlug.keys()]);
+  return [category.slug, [...slugs].filter(slug => bySlug.has(slug)).map(slug => bySlug.get(slug))];
+}));
+
 const projectImages = createProjectImages({ root });
 for (const project of publishedProjects) {
   const sources = [project.cover_image, ...(project.gallery || []).map((item) => item.image),
@@ -100,28 +108,19 @@ const projectUrl = (project) => `/projects/${project.slug}/`;
 
 const renderHeader = () => `
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header" data-elevate>
-    <a class="brand" href="/" aria-label="KPD Projects home">
-      <img class="brand-logo" src="/assets/kpd-logo-dark.jpeg" alt="" width="1254" height="1254">
-      <span class="brand-lines"><span>KPD Projects</span><small>Sydney renovation</small></span>
-    </a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
-      <span></span><span></span><span></span><span class="sr-only">Menu</span>
-    </button>
-    <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
-      <a href="/">Home</a>
-      <a href="/#services">Services</a>
-      <a href="/projects/">Projects</a>
-      <a href="/#about">About</a>
-      <a class="nav-cta" href="/#contact">Send photos for a quote</a>
-    </nav>
+  <header class="studio-nav">
+    <a href="/projects/">Our work</a><a class="wordmark" href="/" aria-label="KPD Projects home"><img src="/assets/kpd-night.webp" width="420" height="429" alt=""><span>KPD PROJECTS</span></a><a class="enquire" href="/enquiry/">Enquire</a>
   </header>`;
 
 const renderFooter = () => `
-  <footer class="site-footer">
-    <div class="section-inner footer-grid">
-      <a class="brand footer-brand" href="/"><img class="brand-logo" src="/assets/kpd-logo-dark.jpeg" alt="" width="1254" height="1254"><span class="brand-lines"><span>KPD Projects</span><small>Renovation &amp; property maintenance</small></span></a>
-      <div><p>Reliable property improvement work across Sydney's North Shore.</p><a href="mailto:kpdprojectsau@gmail.com">kpdprojectsau@gmail.com</a></div>
+  <footer class="studio-footer">
+    <a class="footer-lockup" href="/" aria-label="KPD Projects home"><img src="/assets/kpd-day.webp" width="420" height="429" alt=""><span>KPD Projects</span></a>
+    <div class="footer-links">
+      <nav class="footer-nav" aria-label="Footer"><a href="/projects/">Projects</a><a href="/enquiry/">Enquiry</a><a href="/privacy/">Privacy</a><a href="/terms/">Website terms</a></nav>
+      <nav class="footer-socials" aria-label="Social media">
+        <a href="https://www.tiktok.com/@kpd.projects" aria-label="TikTok @kpd.projects"><img src="/assets/tiktok.svg?v=colour" alt="" width="44" height="44"> <span>@kpd.projects</span></a>
+        <a href="https://www.instagram.com/kpd.projects/" aria-label="Instagram @kpd.projects"><img src="/assets/instagram.svg?v=colour" alt="" width="44" height="44"> <span>@kpd.projects</span></a>
+      </nav>
     </div>
   </footer>`;
 
@@ -146,9 +145,9 @@ const renderDocument = ({ title, description, body, canonical, image = "", bodyC
     <meta name="twitter:title" content="${escapeHtml(title)}">
     <meta name="twitter:description" content="${escapeHtml(description)}">
     <meta name="twitter:image" content="${escapeHtml(socialImage)}">
-    <link rel="icon" href="/assets/kpd-logo-dark.jpeg">
-    <link rel="stylesheet" href="/styles.css?v=4">
-    <script src="/script.js?v=4" defer></script>${extraScript ? `\n    <script src="${extraScript}?v=4" defer></script>` : ""}
+    <link rel="icon" href="/assets/kpd-night.webp">
+    <link rel="stylesheet" href="/styles.css?v=launch1">
+    <script src="/script.js?v=launch1" defer></script>${extraScript ? `\n    <script src="${extraScript}?v=launch1" defer></script>` : ""}
   </head>
   <body${bodyClass ? ` class="${escapeHtml(bodyClass)}"` : ""}>
     ${renderHeader()}
@@ -171,7 +170,7 @@ const renderCategoryLinks = () => visibleCategories.map((category) => {
 const renderProjectCard = async (project) => {
   const image = await imageMarkup({ src: project.cover_image, alt: project.cover_alt, className: "project-card-image", sizes: "(max-width: 760px) 100vw, 33vw" });
   const categoryLabels = project.categories.map((slug) => categoryName(slug));
-  return `<article class="project-card" data-project-card data-categories="${escapeHtml(project.categories.join(" "))}">
+  return `<article class="project-card" data-project-card data-slug="${escapeHtml(project.slug)}" data-categories="${escapeHtml(project.categories.join(" "))}">
     <a class="project-card-media" data-project-link href="${projectUrl(project)}" aria-label="View ${escapeHtml(project.title)}">${image}</a>
     <div class="project-card-copy">
       <p class="project-kicker">${escapeHtml(categoryName(project.primary_category))} · ${escapeHtml(project.location)}</p>
@@ -185,125 +184,81 @@ const renderProjectCard = async (project) => {
   </article>`;
 };
 
-const chooseFeatured = () => {
-  const featured = publishedProjects.filter((project) => project.featured);
-  const selected = [];
-  for (const category of visibleCategories) {
-    const match = featured.find((project) => project.primary_category === category.slug && !selected.includes(project));
-    if (match) selected.push(match);
-    if (selected.length === 3) return selected;
-  }
-  for (const project of featured) {
-    if (!selected.includes(project)) selected.push(project);
-    if (selected.length === 3) break;
-  }
-  return selected;
+const allProjectCards = (await Promise.all(publishedProjects.map(renderProjectCard))).join("");
+
+const album = async (category, title) => {
+  const jobs = orderedJobs.get(category) || [];
+  if (!jobs.length) return "";
+  const cards = await Promise.all(jobs.map(async project => `<article class="album-card${project.slug === categoryBySlug.get(category).primary_job ? " category-lead" : ""}">
+    <a href="${projectUrl(project)}">${await imageMarkup({src: project.cover_image, alt: project.cover_alt, sizes: "(max-width: 720px) 82vw, 45vw"})}
+    <small>${project.slug === categoryBySlug.get(category).primary_job ? "Featured project · " : ""}${escapeHtml(project.location)}</small><h3>${escapeHtml(project.title)}</h3></a>
+    <p>${escapeHtml(project.summary)}</p></article>`));
+  return `<section class="album"><div class="album-heading"><h2>${title}</h2><a href="/projects/?category=${category}">View category</a></div><div class="photo-rail" tabindex="0" aria-label="${title}">${cards.join("")}</div></section>`;
 };
+const snapshots = await Promise.all(publishedProjects.map(async project => `<a href="${projectUrl(project)}">${await imageMarkup({src: project.cover_image, alt:project.cover_alt, sizes:"240px"})}<span>${escapeHtml(project.location)}</span></a>`));
+const homeBody = `<main id="main"><section class="studio-hero"><img src="/assets/kpd-projects-hero.jpg" alt="Sydney property improvement work" fetchpriority="high"><div class="hero-type"><h1><span>Sydney</span> <span>Property</span> <span>Improvements</span></h1><a class="ink-button" href="#albums">Explore our work</a></div></section>
+  <div id="albums">${(await Promise.all(visibleCategories.map(category => album(category.slug, category.name)))).join("")}</div>
+  <section class="snapshots"><h2>From our job sites</h2><div>${snapshots.join("")}</div></section>
+  <section class="studio-contact" id="contact"><h2>Tell us about your project.</h2><a class="ink-button" href="/enquiry/">Request a quote</a></section></main>`;
+const quoteSelect = (name, label, options, required = true, placeholder = "Select one") => `<label for="enquiry-${name}">
+    <span class="quote-label">${label}<small aria-hidden="true">${required ? "Required" : "Optional"}</small></span>
+    <select id="enquiry-${name}" name="${name}" ${required ? "required" : ""}>
+      <option value="">${placeholder}</option>
+      ${options.map(option => `<option>${escapeHtml(option)}</option>`).join("")}
+    </select>
+  </label>`;
 
-const featuredCards = (await Promise.all(chooseFeatured().map(renderProjectCard))).join("\n");
-const allProjectCards = (await Promise.all(publishedProjects.map(renderProjectCard))).join("\n");
-
-const homeBody = `
-  <main id="main">
-    <section class="hero" id="home" aria-labelledby="hero-title">
-      <img class="hero-image" src="/assets/kpd-projects-hero-960.jpg" srcset="/assets/kpd-projects-hero-960.jpg 960w, /assets/kpd-projects-hero.jpg 1774w" sizes="100vw" alt="KPD Projects residential renovation and outdoor improvement work" width="1774" height="887" fetchpriority="high" decoding="async">
-      <div class="hero-shade" aria-hidden="true"></div>
-      <div class="section-inner hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">Sydney property improvements</p>
-          <h1 id="hero-title">KPD Projects</h1>
-          <p class="hero-support">Reliable renovation, repair and property maintenance work across Sydney's North Shore.</p>
-          <div class="hero-actions" aria-label="Primary actions">
-            <a class="button button-primary" href="#contact">Send Photos for a Quote</a>
-            <a class="button button-secondary" href="/projects/">View Completed Work</a>
-          </div>
-        </div>
+const enquiryBody = `
+  <main class="studio-enquiry" id="main">
+    <div class="enquiry-intro">
+      <p class="eyebrow">Get a quote</p>
+      <h1>Tell us about the job</h1>
+      <p>Share a few details about the work you need. If you have photos, email them to help us understand the job.</p>
+      <a href="mailto:kpdprojectsau@gmail.com">kpdprojectsau@gmail.com</a>
+    </div>
+    <form class="enquiry-form" id="quote-enquiry" method="post" autocomplete="on">
+      <input type="hidden" name="form_type" value="quote"><input type="hidden" name="source" value="KPD Projects Website">
+      <label for="enquiry-name"><span class="quote-label">Name<small aria-hidden="true">Required</small></span><input id="enquiry-name" name="name" type="text" autocomplete="name" required maxlength="100"></label>
+      <label for="enquiry-phone"><span class="quote-label">Phone number</span><input id="enquiry-phone" name="phone" type="tel" autocomplete="tel" aria-describedby="reply-help"></label>
+      <label for="enquiry-email"><span class="quote-label">Email</span><input id="enquiry-email" name="email" type="email" autocomplete="email" aria-describedby="reply-help" required></label>
+      <label for="enquiry-suburb"><span class="quote-label">Suburb<small aria-hidden="true">Required</small></span><input id="enquiry-suburb" name="suburb" type="text" autocomplete="address-level2" required maxlength="100"></label>
+      ${quoteSelect("property_type", "Property type", ["House", "Apartment or unit", "Commercial property", "Other"])}
+      ${quoteSelect("job_type", "Job type", ["Renovations & Improvements", "Outdoor Works", "Property Maintenance", "Pre-Sale & Rental Property Fix-Ups", "Small Projects & Odd Jobs", "Commercial Demolition", "Other"])}
+      <label class="enquiry-wide" for="enquiry-description">
+        <span class="quote-label">Brief job description<small aria-hidden="true">Required</small></span>
+        <textarea id="enquiry-description" name="brief_description" required maxlength="2000" rows="5"></textarea>
+      </label>
+      ${quoteSelect("preferred_timeframe", "Preferred timeframe", ["As soon as practical", "Next 2–4 weeks", "Next 1–3 months", "Flexible timing"])}
+      ${quoteSelect("urgency", "Urgency", ["Urgent safety or access issue", "Time-sensitive", "Routine", "Just planning"], false)}
+      ${quoteSelect("budget_range", "Budget range", ["Under $1,000", "$1,000–$5,000", "$5,000–$15,000", "$15,000+", "Unsure"], false, "No budget selected")}
+      <label for="reply-method">
+        <span class="quote-label">Preferred contact method</span>
+        <select id="reply-method" name="preferred_contact_method" aria-describedby="reply-help">
+          <option value="email">Email</option><option value="phone">Phone</option><option value="text">Text</option>
+        </select>
+        <small id="reply-help">Only the contact detail for your chosen reply method is required.</small>
+      </label>
+      <div class="enquiry-wide enquiry-photos">
+        <p class="quote-label"><strong>Photos</strong><small>Optional</small></p>
+        <p>Email photos separately so we can see what needs doing.</p>
+        <a href="mailto:kpdprojectsau@gmail.com?subject=Project%20enquiry%20photos">Email photos</a>
       </div>
-    </section>
-
-    <section class="section featured-work" id="featured-work" aria-labelledby="featured-title">
-      <div class="section-inner">
-        <div class="section-heading section-heading-split">
-          <div><p class="eyebrow">Featured projects</p><h2 id="featured-title">Recent work across our services</h2></div>
-          <p>A curated selection of completed jobs, balanced across the types of work we do.</p>
-        </div>
-        <div class="project-card-grid project-card-grid-featured" data-masonry>${featuredCards}</div>
-        <div class="section-actions"><a class="button button-dark" href="/projects/">Browse all projects</a></div>
-      </div>
-    </section>
-
-    <section class="section services band" id="services" aria-labelledby="services-title">
-      <div class="section-inner">
-        <div class="section-heading"><p class="eyebrow">Services</p><h2 id="services-title">Practical help for improving and maintaining your property</h2></div>
-        <div class="service-grid">
-          <article><span>01</span><h3>Renovations &amp; improvements</h3><p>Bathroom, kitchen, laundry and general home upgrades.</p></article>
-          <article><span>02</span><h3>Outdoor works</h3><p>Pergolas, carports, fencing, landscaping support and small concrete works.</p></article>
-          <article><span>03</span><h3>Property maintenance</h3><p>Repairs, patching, sealing, grouting, fixtures and small building works.</p></article>
-          <article><span>04</span><h3>Pre-sale &amp; rental fix-ups</h3><p>Targeted repairs and presentation improvements before sale, lease or handover.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section portfolio-categories" id="projects" aria-labelledby="projects-title">
-      <div class="section-inner">
-        <div class="section-heading"><p class="eyebrow">Completed jobs</p><h2 id="projects-title">Browse work by category</h2><p>Each job appears once, even when it belongs to more than one category.</p></div>
-        <div class="category-link-grid">${renderCategoryLinks()}</div>
-      </div>
-    </section>
-
-    <section class="section about band" id="about" aria-labelledby="about-title">
-      <div class="section-inner about-grid">
-        <div><p class="eyebrow">About KPD</p><h2 id="about-title">Local support for repairs, renovations and property improvements</h2></div>
-        <div><p>KPD Projects supports homeowners, landlords and agents with practical residential and commercial property work across Sydney’s North Shore and nearby suburbs.</p></div>
-      </div>
-    </section>
-
-    <section class="section contact" id="contact" aria-labelledby="contact-title">
-      <div class="section-inner contact-grid">
-        <div class="contact-copy">
-          <p class="eyebrow">Get a quote</p>
-          <h2 id="contact-title">Tell us about the job</h2>
-          <p>Share the job details here, then send clear photos by email so KPD Projects can understand the work.</p>
-          <a href="mailto:kpdprojectsau@gmail.com">kpdprojectsau@gmail.com</a>
-        </div>
-        <form class="quote-form" data-kpd-form method="POST" aria-label="Quote request form">
-          <input type="hidden" name="form_type" value="quote">
-          <input type="hidden" name="source" value="KPD Projects Website">
-          <div class="form-grid">
-            <div class="form-row"><label for="name">Name <span>Required</span></label><input id="name" name="name" type="text" autocomplete="name" required><p class="field-error" id="name-error"></p></div>
-            <div class="form-row"><label for="phone">Phone <span>Required</span></label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required><p class="field-error" id="phone-error"></p></div>
-            <div class="form-row"><label for="email">Email <span>Required</span></label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" required><p class="field-error" id="email-error"></p></div>
-            <div class="form-row"><label for="suburb">Suburb <span>Required</span></label><input id="suburb" name="suburb" type="text" autocomplete="address-level2" required><p class="field-error" id="suburb-error"></p></div>
-            <div class="form-row"><label for="property-type">Property type <span>Required</span></label><select id="property-type" name="property_type" required><option value="">Select one</option><option>House</option><option>Apartment or unit</option><option>Commercial property</option><option>Other</option></select><p class="field-error" id="property-type-error"></p></div>
-            <div class="form-row"><label for="job-type">Job type <span>Required</span></label><select id="job-type" name="job_type" required><option value="">Select one</option><option>Renovations &amp; Improvements</option><option>Outdoor Works</option><option>Property Maintenance</option><option>Pre-Sale &amp; Rental Property Fix-Ups</option><option>Small Projects &amp; Odd Jobs</option><option>Commercial Demolition</option><option>Other</option></select><p class="field-error" id="job-type-error"></p></div>
-            <div class="form-row full"><label for="description">Brief job description <span>Required</span></label><textarea id="description" name="brief_description" rows="5" required></textarea><p class="field-error" id="description-error"></p></div>
-            <div class="form-row"><label for="timeframe">Preferred timeframe <span>Required</span></label><select id="timeframe" name="preferred_timeframe" required><option value="">Select one</option><option>As soon as practical</option><option>Next 2–4 weeks</option><option>Next 1–3 months</option><option>Flexible timing</option></select><p class="field-error" id="timeframe-error"></p></div>
-            <div class="form-row"><label for="urgency">Urgency <span>Required</span></label><select id="urgency" name="urgency" required><option value="">Select one</option><option>Urgent safety or access issue</option><option>Time-sensitive</option><option>Routine</option><option>Just planning</option></select><p class="field-error" id="urgency-error"></p></div>
-            <div class="form-row"><label for="budget">Budget range <span>Optional</span></label><select id="budget" name="budget_range"><option value="">No budget selected</option><option>Under $1,000</option><option>$1,000–$5,000</option><option>$5,000–$15,000</option><option>$15,000+</option><option>Unsure</option></select></div>
-            <div class="form-row"><label for="contact-method">Preferred contact method <span>Required</span></label><select id="contact-method" name="preferred_contact_method" required><option value="">Select one</option><option>Phone</option><option>Email</option><option>Text message</option></select><p class="field-error" id="contact-method-error"></p></div>
-            <div class="form-row full upload-row">
-              <label for="photos">Photos <span>Optional</span></label>
-              <input id="photos" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple aria-describedby="photo-help photo-delivery photos-error">
-              <p class="form-help" id="photo-help">Clear photos help us understand the job and prepare a faster estimate.</p>
-              <p class="form-help" id="photo-delivery">The current enquiry service cannot attach files. Submit your job details, then email the selected photos separately.</p>
-              <a class="photo-email-link" href="mailto:kpdprojectsau@gmail.com?subject=Photos%20for%20KPD%20Projects%20quote">Email photos separately</a>
-              <p class="field-error" id="photos-error"></p>
-              <ul class="selected-files" data-selected-files aria-live="polite"></ul>
-            </div>
-          </div>
-          <button class="button button-primary form-submit" type="submit">Request a Quote</button>
-          <p class="form-status" data-form-status role="alert" hidden></p>
-          <p class="form-note">Your request is delivered to the KPD Projects enquiry inbox. You can also email <a href="mailto:kpdprojectsau@gmail.com">kpdprojectsau@gmail.com</a>.</p>
-        </form>
-      </div>
-    </section>
+      <button class="enquiry-wide ink-button" type="submit" id="quote-submit" disabled>Request a quote</button>
+      <p class="enquiry-wide">We use these details to assess your job and reply. We record enquiries in Google Sheets and receive an email copy. <a href="/privacy/">Privacy</a></p>
+      <output class="enquiry-wide" role="status"></output>
+    </form>
   </main>`;
+
+const previewPages = {
+  privacy: ["Privacy", "<p>When you ask for a quote, we use your name, contact details, preferred reply method, suburb and job details to assess the work, prepare a quote and follow up. Timing, urgency and budget help us plan. Photos you email arrive separately in our inbox.</p><p>Google Apps Script sends your form details to our Quote Enquiries spreadsheet in Google Sheets and our business email. Google may process information outside Australia. We use these records to handle enquiries, manage jobs and meet applicable record-keeping obligations.</p><h2>When you browse</h2><p>GitHub Pages hosts our public site and logs IP addresses for security. Your browser can retain portfolio navigation and a submission timestamp in tab storage. Autofill is managed by your browser. Our social links take you to Instagram or TikTok when you select them.</p><h2>Contact us</h2><p>To ask for access, a correction or deletion, or to raise a privacy concern, email us at <a href='mailto:kpdprojectsau@gmail.com'>kpdprojectsau@gmail.com</a>.</p>"],
+  terms: ["Website terms", "<p>We share examples of our completed work here. Project photographs and written material belong to their respective rights holders. Please contact us before reusing them.</p><p>An enquiry starts a discussion. We agree the scope, price and schedule with you separately. Your rights under Australian Consumer Law are preserved.</p>"]
+};
 
 const portfolioFilters = [
   `<button type="button" class="filter-button is-active" data-filter="all" aria-pressed="true">All projects <span>${publishedProjects.length}</span></button>`,
   ...visibleCategories.map((category) => {
     const count = publishedProjects.filter((project) => project.categories.includes(category.slug)).length;
-    return `<button type="button" class="filter-button" data-filter="${escapeHtml(category.slug)}" aria-pressed="false">${escapeHtml(category.name)} <span>${count}</span></button>`;
+    return `<button type="button" class="filter-button" data-filter="${escapeHtml(category.slug)}" data-order="${escapeHtml(orderedJobs.get(category.slug).map(job => job.slug).join(" "))}" data-lead="${escapeHtml(category.primary_job || "")}" aria-pressed="false">${escapeHtml(category.name)} <span>${count}</span></button>`;
   }),
 ].join("\n");
 
@@ -312,8 +267,8 @@ const portfolioBody = `
     <section class="inner-hero portfolio-hero" aria-labelledby="portfolio-title">
       <div class="section-inner">
         <p class="eyebrow">Completed work</p>
-        <h1 id="portfolio-title">Projects built around the job at hand</h1>
-        <p>Browse all completed projects or narrow the list by service. Projects can appear in more than one category without being duplicated.</p>
+        <h1 id="portfolio-title">Our completed projects</h1>
+        <p>See how we’ve repaired, built and improved properties across Sydney. Choose a service to explore our work.</p>
       </div>
     </section>
     <section class="section portfolio-listing" aria-labelledby="portfolio-list-title">
@@ -326,7 +281,7 @@ const portfolioBody = `
         <p class="empty-state" data-empty-state hidden>No published projects are available in this category yet.</p>
       </div>
     </section>
-    <section class="project-cta"><div class="section-inner"><div><p class="eyebrow">Planning a project?</p><h2>Show us what needs doing.</h2></div><a class="button button-primary" href="/#contact">Send photos for a quote</a></div></section>
+    <section class="project-cta"><div class="section-inner"><div><p class="eyebrow">Planning a project?</p><h2>Show us what needs doing.</h2></div><a class="button button-primary" href="/enquiry/">Request a quote</a></div></section>
   </main>`;
 
 const renderBeforeAfter = async (pair, index) => {
@@ -344,7 +299,7 @@ const renderProjectPage = async (project) => {
     primary ? ["Primary category", primary.name] : null,
     project.completion_date ? ["Completed", new Intl.DateTimeFormat("en-AU", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${project.completion_date}T00:00:00Z`))] : null,
   ].filter(Boolean).map(([term, value]) => `<div><dt>${escapeHtml(term)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("");
-  const scope = (project.scope || []).length ? `<section class="project-scope" aria-labelledby="scope-title"><p class="eyebrow">Scope of work</p><h2 id="scope-title">Key improvements</h2><ul>${project.scope.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>` : "";
+  const scope = (project.scope || []).length ? `<section class="project-scope" aria-labelledby="scope-title"><p class="eyebrow">Scope of work</p><h2 id="scope-title">What we changed</h2><ul>${project.scope.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>` : "";
   const comparisons = (await Promise.all((project.before_after || []).map(renderBeforeAfter))).join("");
   const comparisonSection = comparisons ? `<section class="detail-section" aria-labelledby="comparison-title"><div class="section-heading"><p class="eyebrow">Before &amp; after</p><h2 id="comparison-title">See the change</h2><p>Drag the handle or use the arrow keys to compare the project stages.</p></div><div class="detail-comparison-grid">${comparisons}</div></section>` : "";
   const galleryItems = await Promise.all((project.gallery || []).map(async (item, index) => {
@@ -353,28 +308,27 @@ const renderProjectPage = async (project) => {
     return `<figure><button class="gallery-trigger" type="button" data-gallery-index="${index}" data-gallery-src="${escapeHtml(fullImage)}" data-gallery-alt="${escapeHtml(item.alt)}" data-gallery-caption="${escapeHtml(item.caption || "")}" aria-label="Enlarge photo: ${escapeHtml(label)}">${await imageMarkup({ src: item.image, alt: item.alt, sizes: "(max-width: 700px) calc(100vw - 28px), (max-width: 980px) 50vw, 33vw" })}<span class="gallery-zoom" aria-hidden="true">View photo</span></button>${item.caption ? `<figcaption>${escapeHtml(item.caption)}</figcaption>` : ""}</figure>`;
   }));
   const galleryDialog = galleryItems.length ? `<dialog class="gallery-lightbox" data-gallery-dialog aria-labelledby="gallery-dialog-title"><div class="gallery-lightbox-shell"><header><p id="gallery-dialog-title" data-gallery-count aria-live="polite">Project photo</p><button class="gallery-close" type="button" data-gallery-close aria-label="Close enlarged photo">Close <span aria-hidden="true">×</span></button></header><div class="gallery-lightbox-stage" data-gallery-stage><button class="gallery-nav gallery-previous" type="button" data-gallery-previous aria-label="Previous photo"><span aria-hidden="true">←</span></button><figure><p class="gallery-status" data-gallery-status role="status" hidden></p><img data-gallery-full alt=""><figcaption data-gallery-full-caption></figcaption></figure><button class="gallery-nav gallery-next" type="button" data-gallery-next aria-label="Next photo"><span aria-hidden="true">→</span></button></div></div></dialog>` : "";
-  const gallery = galleryItems.length ? `<section class="detail-section" aria-labelledby="gallery-title"><div class="section-heading"><p class="eyebrow">Project gallery</p><h2 id="gallery-title">Work from the job</h2><p>Tap any photo to view it larger.</p></div><div class="detail-gallery" data-masonry>${galleryItems.join("")}</div></section>${galleryDialog}` : "";
-  const review = project.review?.quote ? `<figure class="detail-review"><div class="review-stars" aria-hidden="true">${"★".repeat(project.review.rating || 5)}</div><span class="sr-only">${escapeHtml(project.review.rating || 5)} out of 5 stars</span><blockquote>“${escapeHtml(project.review.quote)}”</blockquote><figcaption><strong>${escapeHtml(project.review.name || "Customer")}</strong>${project.review.context ? `<span>${escapeHtml(project.review.context)}</span>` : ""}</figcaption></figure>` : "";
+  const gallery = galleryItems.length ? `<section class="detail-section" aria-labelledby="gallery-title"><div class="section-heading"><p class="eyebrow">Project gallery</p><h2 id="gallery-title">Our photos from the job</h2><p>Tap any photo to view it larger.</p></div><div class="detail-gallery" data-masonry>${galleryItems.join("")}</div></section>${galleryDialog}` : "";
   const body = `
     <main id="main">
       <article class="project-detail">
         <header class="project-detail-header" data-primary-category="${escapeHtml(project.primary_category)}" data-primary-category-name="${escapeHtml(categoryName(project.primary_category))}"><div class="section-inner"><a class="project-back" data-project-back href="/projects/?category=${encodeURIComponent(project.primary_category)}"><span aria-hidden="true">←</span> Back to ${escapeHtml(categoryName(project.primary_category))} projects</a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/projects/">Projects</a><span aria-hidden="true">/</span><span aria-current="page">${escapeHtml(project.title)}</span></nav><p class="project-kicker">${escapeHtml(categoryName(project.primary_category))}</p><h1>${escapeHtml(project.title)}</h1><p class="project-detail-summary">${escapeHtml(project.summary)}</p><dl class="project-detail-facts">${facts}</dl></div></header>
         <figure class="project-cover">${cover}${project.cover_caption ? `<figcaption>${escapeHtml(project.cover_caption)}</figcaption>` : ""}</figure>
         <div class="section-inner project-detail-body">
-          <div class="project-intro"><div><p class="eyebrow">The project</p><h2>Practical work, clearly finished</h2></div><p>${escapeHtml(project.description || project.summary)}</p></div>
+          <div class="project-intro"><div><p class="eyebrow">The project</p><h2>How we approached the job</h2></div><p>${escapeHtml(project.description || project.summary)}</p></div>
           ${scope}
           ${comparisonSection}
           ${gallery}
-          ${review}
+
         </div>
       </article>
-      <section class="project-cta"><div class="section-inner"><div><p class="eyebrow">Have a similar job?</p><h2>Tell us what you need.</h2></div><a class="button button-primary" href="/#contact">Send photos for a quote</a></div></section>
+      <section class="project-cta"><div class="section-inner"><div><p class="eyebrow">Have a similar job?</p><h2>Tell us what you need.</h2></div><a class="button button-primary" href="/enquiry/">Request a quote</a></div></section>
     </main>`;
   return renderDocument({
     title: `${project.title} | KPD Projects`,
     description: project.summary,
     canonical: projectUrl(project),
-    image: project.cover_image,
+    image: (await projectImages.prepare(project.cover_image)).largest.src,
     body,
     bodyClass: "inner-page",
   });
@@ -383,20 +337,36 @@ const renderProjectPage = async (project) => {
 await rm(buildRoot, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 
-const copyTargets = ["assets", "admin", "styles.css", "script.js", "portfolio.js", "thanks.html", "review-thank-you.html", "CNAME", ".nojekyll"];
+await mkdir(path.join(output, "assets"), { recursive:true });
+for (const name of ["kpd-projects-hero.jpg","kpd-projects-hero.png","kpd-logo-dark.jpeg","kpd-logo-light.jpeg","kpd-day.webp","kpd-night.webp","tiktok.svg","instagram.svg"]) {
+  await cp(path.join(root, "assets", name), path.join(output, "assets", name));
+}
+const copyTargets = [ "admin", "styles.css", "script.js", "portfolio.js", "thanks.html", "review-thank-you.html", "CNAME", ".nojekyll"];
 for (const target of copyTargets) await cp(path.join(root, target), path.join(output, target), { recursive: true });
 
 await writeFile(path.join(output, "index.html"), renderDocument({
   title: "KPD Projects | Renovation & Property Maintenance Sydney",
-  description: "KPD Projects provides renovation, repair and property maintenance work across Sydney's North Shore.",
+  description: "We provide renovation, repair and property maintenance work across Sydney's North Shore.",
   canonical: "/",
   body: homeBody,
 }));
 
+await mkdir(path.join(output, "enquiry"), { recursive: true });
+await writeFile(path.join(output, "enquiry/index.html"), renderDocument({
+  title: "Project enquiry | KPD Projects",
+  description: "Tell us about the work you need and how you’d like us to reply.",
+  canonical: "/enquiry/",
+  body: enquiryBody,
+}));
+
+for (const [route, [title, content]] of Object.entries(previewPages)) {
+  await mkdir(path.join(output, route), {recursive:true});
+  await writeFile(path.join(output, route, "index.html"), renderDocument({ title: title + " | KPD Projects", description:title, canonical:"/"+route+"/", body:`<main class="paper-page" id="main"><h1>${title}</h1>${content}</main>` }));
+}
 await mkdir(path.join(output, "projects"), { recursive: true });
 await writeFile(path.join(output, "projects/index.html"), renderDocument({
   title: "Completed Projects | KPD Projects Sydney",
-  description: "Browse completed KPD Projects work by category, including outdoor works, tiling and commercial projects around Sydney.",
+  description: "Explore our completed work by category, including outdoor works, tiling and commercial projects around Sydney.",
   canonical: "/projects/",
   body: portfolioBody,
   bodyClass: "inner-page",

@@ -34,7 +34,15 @@ if (projectGrid) {
   };
 
   const render = () => {
-    const matching = cards.filter((card) =>
+    const filter = filters.find(button => button.dataset.filter === activeFilter);
+    const order = new Map((filter?.dataset.order || "").split(" ").map((slug, index) => [slug, index]));
+    const ordered = activeFilter === "all" ? cards : [...cards].sort((a, b) =>
+      (order.get(a.dataset.slug) ?? Infinity) - (order.get(b.dataset.slug) ?? Infinity));
+    for (const card of ordered) {
+      card.classList.toggle("category-lead", card.dataset.slug === filter?.dataset.lead);
+      projectGrid.append(card);
+    }
+    const matching = ordered.filter((card) =>
       activeFilter === "all" || card.dataset.categories.split(" ").includes(activeFilter),
     );
 
