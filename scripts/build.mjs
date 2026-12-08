@@ -18,7 +18,8 @@ const escapeHtml = (value = "") =>
 
 const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
 const categoriesData = await readJson(path.join(root, "content/categories.json"));
-const categoryFiles = categoriesData.categories || [];
+const trimTitle = text => text?.replace(/\.+\s*$/, "");
+const categoryFiles = (categoriesData.categories || []).map(category => ({ ...category, name: trimTitle(category.name) }));
 const projectFiles = (await readdir(path.join(root, "content/projects")))
   .filter((file) => file.endsWith(".json"))
   .sort();
@@ -65,6 +66,7 @@ const publishedProjects = projects
   .filter((project) => project.status === "published")
   .map((project) => ({
     ...project,
+    title: trimTitle(project.title),
     categories: Array.from(new Set([project.primary_category, ...(project.categories || [])])),
   }))
   .sort((a, b) => (a.display_order ?? 999) - (b.display_order ?? 999) || a.title.localeCompare(b.title));
@@ -109,7 +111,7 @@ const projectUrl = (project) => `/projects/${project.slug}/`;
 const renderHeader = () => `
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="studio-nav">
-    <a href="/projects/">Our work</a><a class="wordmark" href="/" aria-label="KPD Projects home"><img src="/assets/kpd-night.webp" width="420" height="429" alt=""><span>KPD PROJECTS</span></a><a class="enquire" href="/enquiry/">Enquire</a>
+    <a class="enquire explore-work" href="/projects/">Explore Our Work</a><a class="wordmark" href="/" aria-label="KPD Projects home"><img src="/assets/kpd-night.webp" width="420" height="429" alt=""><span>KPD PROJECTS</span></a><a class="enquire" href="/enquiry/">Enquire</a>
   </header>`;
 
 const renderFooter = () => `
@@ -146,8 +148,8 @@ const renderDocument = ({ title, description, body, canonical, image = "", bodyC
     <meta name="twitter:description" content="${escapeHtml(description)}">
     <meta name="twitter:image" content="${escapeHtml(socialImage)}">
     <link rel="icon" href="/assets/kpd-night.webp">
-    <link rel="stylesheet" href="/styles.css?v=launch1">
-    <script src="/script.js?v=launch1" defer></script>${extraScript ? `\n    <script src="${extraScript}?v=launch1" defer></script>` : ""}
+    <link rel="stylesheet" href="/styles.css?v=portfolio2">
+    <script src="/script.js?v=portfolio2" defer></script>${extraScript ? `\n    <script src="${extraScript}?v=portfolio2" defer></script>` : ""}
   </head>
   <body${bodyClass ? ` class="${escapeHtml(bodyClass)}"` : ""}>
     ${renderHeader()}
@@ -186,20 +188,29 @@ const renderProjectCard = async (project) => {
 
 const allProjectCards = (await Promise.all(publishedProjects.map(renderProjectCard))).join("");
 
+const quoteBanner = (id = "") => `<section class="project-cta quote-banner"${id ? ` id="${id}"` : ""}><div class="section-inner"><div><p class="eyebrow">From concept to completion</p><h2>Transform your space with KPD</h2></div><a class="button" href="/enquiry/">Request a quote</a></div></section>`;
+
+const carousel = (cards, id, label, railClass) => {
+  const arrow = (direction, step, symbol) => `<button class="rail-arrow" type="button" data-step="${step}" aria-controls="${id}" aria-label="${direction} job in ${escapeHtml(label)}"><span aria-hidden="true">${symbol}</span></button>`;
+  return `<div class="job-carousel"><div id="${id}" class="${railClass}" role="region" aria-label="${escapeHtml(label)}" tabindex="0">${cards.join("")}</div>${cards.length > 1 ? arrow("Previous", -1, "‹") + arrow("Next", 1, "›") : ""}</div>`;
+};
 const album = async (category, title) => {
   const jobs = orderedJobs.get(category) || [];
   if (!jobs.length) return "";
   const cards = await Promise.all(jobs.map(async project => `<article class="album-card${project.slug === categoryBySlug.get(category).primary_job ? " category-lead" : ""}">
-    <a href="${projectUrl(project)}">${await imageMarkup({src: project.cover_image, alt: project.cover_alt, sizes: "(max-width: 720px) 82vw, 45vw"})}
+    <a href="${projectUrl(project)}">${await imageMarkup({src: project.cover_image, alt: project.cover_alt, sizes: "(max-width: 720px) 77vw, 70vw"})}
     <small>${project.slug === categoryBySlug.get(category).primary_job ? "Featured project · " : ""}${escapeHtml(project.location)}</small><h3>${escapeHtml(project.title)}</h3></a>
     <p>${escapeHtml(project.summary)}</p></article>`));
-  return `<section class="album"><div class="album-heading"><h2>${title}</h2><a href="/projects/?category=${category}">View category</a></div><div class="photo-rail" tabindex="0" aria-label="${title}">${cards.join("")}</div></section>`;
+  return `<section class="album"><div class="album-heading"><h2>${escapeHtml(title)}</h2><a href="/projects/?category=${category}">View category</a></div>${carousel(cards, `jobs-${category}`, title, "photo-rail")}</section>`;
 };
-const snapshots = await Promise.all(publishedProjects.map(async project => `<a href="${projectUrl(project)}">${await imageMarkup({src: project.cover_image, alt:project.cover_alt, sizes:"240px"})}<span>${escapeHtml(project.location)}</span></a>`));
-const homeBody = `<main id="main"><section class="studio-hero"><img src="/assets/kpd-projects-hero.jpg" alt="Sydney property improvement work" fetchpriority="high"><div class="hero-type"><h1><span>Sydney</span> <span>Property</span> <span>Improvements</span></h1><a class="ink-button" href="#albums">Explore our work</a></div></section>
+const firstCategory = visibleCategories[0];
+const firstSnapshot = orderedJobs.get(firstCategory?.slug)?.[0];
+const snapshotJobs = firstSnapshot ? [firstSnapshot, ...publishedProjects.filter(job => job !== firstSnapshot)] : publishedProjects;
+const snapshots = await Promise.all(snapshotJobs.map(async project => `<a href="${projectUrl(project)}">${await imageMarkup({src: project.cover_image, alt:project.cover_alt, sizes:"240px"})}<span>${escapeHtml(project.location)}</span></a>`));
+const homeBody = `<main id="main"><section class="studio-hero"><img src="/assets/kpd-projects-hero.jpg" alt="Sydney property improvement work" fetchpriority="high"><div class="hero-type"><h1><span>Sydney</span> <span>Property</span> <span>Improvements</span></h1></div></section>
   <div id="albums">${(await Promise.all(visibleCategories.map(category => album(category.slug, category.name)))).join("")}</div>
-  <section class="snapshots"><h2>From our job sites</h2><div>${snapshots.join("")}</div></section>
-  <section class="studio-contact" id="contact"><h2>Tell us about your project.</h2><a class="ink-button" href="/enquiry/">Request a quote</a></section></main>`;
+  <section class="snapshots"><h2>From our job sites</h2>${carousel(snapshots, "job-sites", "From our job sites", "snapshot-rail")}</section>
+  ${quoteBanner("contact")}</main>`;
 const quoteSelect = (name, label, options, required = true, placeholder = "Select one") => `<label for="enquiry-${name}">
     <span class="quote-label">${label}<small aria-hidden="true">${required ? "Required" : "Optional"}</small></span>
     <select id="enquiry-${name}" name="${name}" ${required ? "required" : ""}>
@@ -281,7 +292,7 @@ const portfolioBody = `
         <p class="empty-state" data-empty-state hidden>No published projects are available in this category yet.</p>
       </div>
     </section>
-    <section class="project-cta"><div class="section-inner"><div><p class="eyebrow">Planning a project?</p><h2>Show us what needs doing.</h2></div><a class="button button-primary" href="/enquiry/">Request a quote</a></div></section>
+    ${quoteBanner()}
   </main>`;
 
 const renderBeforeAfter = async (pair, index) => {
@@ -322,7 +333,7 @@ const renderProjectPage = async (project) => {
 
         </div>
       </article>
-      <section class="project-cta"><div class="section-inner"><div><p class="eyebrow">Have a similar job?</p><h2>Tell us what you need.</h2></div><a class="button button-primary" href="/enquiry/">Request a quote</a></div></section>
+      <section class="project-cta"><div class="section-inner"><div><p class="eyebrow">Have a similar job?</p><h2>Tell us what you need</h2></div><a class="button button-primary" href="/enquiry/">Request a quote</a></div></section>
     </main>`;
   return renderDocument({
     title: `${project.title} | KPD Projects`,

@@ -578,3 +578,73 @@ if (quoteEnquiry) {
     quoteEnquiry.querySelector("output").textContent = "";
   });
 }
+
+// Copies at the ends allow a native swipe to cross from the last job to the first.
+document.querySelectorAll(".job-carousel").forEach(carousel => {
+  const rail = carousel.firstElementChild;
+  const jobs = Array.from(rail.children);
+  if (jobs.length < 2) return;
+
+  const copy = job => {
+    const clone = job.cloneNode(true);
+    clone.setAttribute("aria-hidden", "true");
+    const links = clone.matches("a") ? [clone] : clone.querySelectorAll("a");
+    links.forEach(link => { link.tabIndex = -1; });
+    return clone;
+  };
+  const edgeCount = Math.min(jobs.length, 3);
+  rail.prepend(...jobs.slice(-edgeCount).map(copy));
+  rail.append(...jobs.slice(0, edgeCount).map(copy));
+  const tiles = Array.from(rail.children);
+  const first = edgeCount;
+  const realIndex = index => first + ((index - first) % jobs.length + jobs.length) % jobs.length;
+  const center = index => tiles[index].offsetLeft + (tiles[index].offsetWidth - rail.clientWidth) / 2;
+  const nearest = () => tiles.reduce((best, _, index) =>
+    Math.abs(center(index) - rail.scrollLeft) < Math.abs(center(best) - rail.scrollLeft) ? index : best, first);
+  const align = (index, behavior) => rail.scrollTo({left: center(index), behavior});
+  let current = first;
+  let target = null;
+  let timer;
+
+  const settle = () => {
+    current = nearest();
+    target = null;
+    if (current !== realIndex(current)) {
+      current = realIndex(current);
+      align(current, "instant");
+    }
+  };
+  rail.addEventListener("scroll", () => {
+    clearTimeout(timer);
+    timer = setTimeout(settle, 140);
+  }, {passive: true});
+
+  const step = direction => {
+    let index = target ?? nearest();
+    if (index !== realIndex(index)) {
+      index = realIndex(index);
+      align(index, "instant");
+    }
+    target = index + direction;
+    current = realIndex(target);
+    align(target, matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth");
+  };
+  carousel.querySelectorAll("[data-step]").forEach(button => {
+    button.addEventListener("click", () => step(Number(button.dataset.step)));
+  });
+  rail.addEventListener("keydown", event => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    step(event.key === "ArrowLeft" ? -1 : 1);
+  });
+  rail.addEventListener("pointerdown", () => { target = null; });
+  let width = rail.clientWidth;
+  align(first, "instant");
+  new ResizeObserver(() => {
+    if (rail.clientWidth === width) return;
+    width = rail.clientWidth;
+    target = null;
+    align(realIndex(current), "instant");
+  }).observe(rail);
+  carousel.classList.add("is-ready");
+});
