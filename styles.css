@@ -2698,3 +2698,55 @@ a:has(>img):is(:hover,:focus-visible) img { outline: 2px solid var(--logo-blue);
   .studio-nav .enquire { justify-self: end; }
   .studio-nav .explore-work { justify-self: start; max-width: 100%; text-align: center; }
 }
+
+.client-reviews { padding: clamp(3rem, 6vw, 6rem) 4vw; background: #090d12; color: #f4f7fa; }
+.client-reviews h2 {
+  color: #f4f7fa;
+  max-width: 100rem;
+  margin: 0 auto clamp(1.5rem, 3vw, 3rem);
+  font: 700 clamp(2.35rem, 5.6vw, 5.75rem)/1.08 system-ui, sans-serif;
+  letter-spacing: -.045em;
+}
+.review-collage {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: clamp(.75rem, 1.4vw, 1.5rem);
+  max-width: 100rem;
+  margin-inline: auto;
+}
+.client-review {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  min-width: 0;
+  background: #15283d;
+}
+.client-review:nth-child(3n+1) {
+  grid-row: span 2;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(12rem, 1fr) auto;
+  background: #102f4c;
+}
+.client-review:nth-child(3n) { background: #222a33; }
+.client-review:only-child { grid-column: 1 / -1; grid-template: auto / 1fr 1fr; }
+.client-review-image { position: relative; min-height: 12rem; }
+.client-review-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.client-review-copy { padding: clamp(1.2rem, 2.25vw, 2.75rem); align-self: center; overflow-wrap: anywhere; }
+.client-review-copy > a[href]:any-link {
+  display: inline-block; color: #b7dcff; font-size: .9rem; line-height: 1.4;
+}
+.client-review-copy > a[href]:any-link:is(:hover,:focus-visible) { color: white; background: transparent; }
+.client-review blockquote { margin: .85rem 0 1.4rem; padding: 0; }
+.client-review blockquote p {
+  margin: 0; font: 450 clamp(1.1rem, 1.6vw, 1.6rem)/1.42 system-ui, sans-serif;
+  letter-spacing: -.015em; color: #fff; white-space: pre-line;
+}
+.client-review-credit { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; font-size: 1rem; }
+.client-stars { color: #93ceff; letter-spacing: .12em; white-space: nowrap; }
+@media (max-width: 780px) {
+  .review-collage { grid-template-columns: minmax(0, 1fr); }
+  .client-review, .client-review:nth-child(3n+1), .client-review:only-child {
+    grid-template: auto auto / minmax(0, 1fr);
+    grid-row: auto;
+  }
+  .client-review-image { min-height: 0; aspect-ratio: 2 / 1; }
+}

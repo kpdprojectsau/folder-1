@@ -114,11 +114,13 @@ const renderHeader = () => `
     <a class="enquire explore-work" href="/projects/">Explore Our Work</a><a class="wordmark" href="/" aria-label="KPD Projects home"><img src="/assets/kpd-night.webp" width="420" height="429" alt=""><span>KPD PROJECTS</span></a><a class="enquire" href="/enquiry/">Enquire</a>
   </header>`;
 
+const reviewedProjects = publishedProjects.filter(project => project.review?.quote?.trim());
+
 const renderFooter = () => `
   <footer class="studio-footer">
     <a class="footer-lockup" href="/" aria-label="KPD Projects home"><img src="/assets/kpd-day.webp" width="420" height="429" alt=""><span>KPD Projects</span></a>
     <div class="footer-links">
-      <nav class="footer-nav" aria-label="Footer"><a href="/projects/">Projects</a><a href="/enquiry/">Enquiry</a><a href="/privacy/">Privacy</a><a href="/terms/">Website terms</a></nav>
+      <nav class="footer-nav" aria-label="Footer"><a href="/projects/">Projects</a>${reviewedProjects.length ? '<a href="/#reviews">Reviews</a>' : ""}<a href="/enquiry/">Enquiry</a><a href="/privacy/">Privacy</a><a href="/terms/">Website terms</a></nav>
       <nav class="footer-socials" aria-label="Social media">
         <a href="https://www.tiktok.com/@kpd.projects" aria-label="TikTok @kpd.projects"><img src="/assets/tiktok.svg?v=colour" alt="" width="44" height="44"> <span>@kpd.projects</span></a>
         <a href="https://www.instagram.com/kpd.projects/" aria-label="Instagram @kpd.projects"><img src="/assets/instagram.svg?v=colour" alt="" width="44" height="44"> <span>@kpd.projects</span></a>
@@ -148,7 +150,7 @@ const renderDocument = ({ title, description, body, canonical, image = "", bodyC
     <meta name="twitter:description" content="${escapeHtml(description)}">
     <meta name="twitter:image" content="${escapeHtml(socialImage)}">
     <link rel="icon" href="/assets/kpd-night.webp">
-    <link rel="stylesheet" href="/styles.css?v=portfolio2">
+    <link rel="stylesheet" href="/styles.css?v=reviews1">
     <script src="/script.js?v=portfolio2" defer></script>${extraScript ? `\n    <script src="${extraScript}?v=portfolio2" defer></script>` : ""}
   </head>
   <body${bodyClass ? ` class="${escapeHtml(bodyClass)}"` : ""}>
@@ -207,9 +209,29 @@ const firstCategory = visibleCategories[0];
 const firstSnapshot = orderedJobs.get(firstCategory?.slug)?.[0];
 const snapshotJobs = firstSnapshot ? [firstSnapshot, ...publishedProjects.filter(job => job !== firstSnapshot)] : publishedProjects;
 const snapshots = await Promise.all(snapshotJobs.map(async project => `<a href="${projectUrl(project)}">${await imageMarkup({src: project.cover_image, alt:project.cover_alt, sizes:"240px"})}<span>${escapeHtml(project.location)}</span></a>`));
+const reviewTiles = await Promise.all(reviewedProjects.map(async project => {
+  const { name, quote, rating } = project.review;
+  const score = Number(rating);
+  const stars = Number.isInteger(score) && score >= 1 && score <= 5
+    ? `<span class="client-stars" role="img" aria-label="${score} out of 5 stars">${"★".repeat(score)}${"☆".repeat(5 - score)}</span>` : "";
+  const cover = await imageMarkup({ src: project.cover_image, alt: project.cover_alt, sizes: "(max-width: 780px) 92vw, 48vw" });
+  return `<article class="client-review">
+    <div class="client-review-image">${cover}</div>
+    <div class="client-review-copy">
+      <a href="${projectUrl(project)}">${escapeHtml(project.title)}</a>
+      <blockquote><p>“${escapeHtml(quote.trim())}”</p></blockquote>
+      <div class="client-review-credit">${name?.trim() ? `<strong>${escapeHtml(name.trim())}</strong>` : ""}${stars}</div>
+    </div>
+  </article>`;
+}));
+const reviewsSection = reviewTiles.length ? `<section class="client-reviews" id="reviews" aria-labelledby="reviews-title">
+  <h2 id="reviews-title">What our clients say</h2>
+  <div class="review-collage">${reviewTiles.join("")}</div>
+</section>` : "";
 const homeBody = `<main id="main"><section class="studio-hero"><img src="/assets/kpd-projects-hero.jpg" alt="Sydney property improvement work" fetchpriority="high"><div class="hero-type"><h1><span>Sydney</span> <span>Property</span> <span>Improvements</span></h1></div></section>
   <div id="albums">${(await Promise.all(visibleCategories.map(category => album(category.slug, category.name)))).join("")}</div>
   <section class="snapshots"><h2>From our job sites</h2>${carousel(snapshots, "job-sites", "From our job sites", "snapshot-rail")}</section>
+  ${reviewsSection}
   ${quoteBanner("contact")}</main>`;
 const quoteSelect = (name, label, options, required = true, placeholder = "Select one") => `<label for="enquiry-${name}">
     <span class="quote-label">${label}<small aria-hidden="true">${required ? "Required" : "Optional"}</small></span>

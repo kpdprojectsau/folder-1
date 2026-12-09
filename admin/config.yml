@@ -156,6 +156,7 @@ collections:
         hint: Lower numbers appear first wherever a category has no custom order.
       - label: Customer review
         name: review
+        hint: The homepage shows the saved quote, customer name and rating alongside this job’s cover photo when the job is published.
         widget: object
         required: false
         collapsed: true
