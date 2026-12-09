@@ -94,7 +94,7 @@ test("editor accepts only exact production origins and GitHub provider", async (
   await register(env);
   for (const path of ["/auth/github?provider=github&site_id=attacker.example", "/auth/github?provider=other&site_id=kpdprojects.com.au", "/auth/github?provider=github&site_id=kpdprojects.com.au.attacker.example"]) assert.equal((await createHandler()(request(path), env)).status, 400);
 });
-test("sign-in uses PKCE, exact callback and no broad OAuth scope", async () => {
+test("sign-in uses PKCE and the callback registered with GitHub", async () => {
   const { env } = await setup();
   await register(env);
   const { response } = await begin(env);
@@ -102,7 +102,7 @@ test("sign-in uses PKCE, exact callback and no broad OAuth scope", async () => {
   assert.equal(destination.origin, "https://github.com");
   assert.equal(destination.searchParams.get("code_challenge_method"), "S256");
   assert.equal(destination.searchParams.get("code_challenge").length, 43);
-  assert.equal(destination.searchParams.get("redirect_uri"), `${SITE_ORIGIN}/auth/github/callback`);
+  assert.equal(destination.searchParams.has("redirect_uri"), false);
   assert.equal(destination.searchParams.get("scope"), null);
 });
 test("callback rejects missing, tampered, expired or different-visitor state before network calls", async () => {

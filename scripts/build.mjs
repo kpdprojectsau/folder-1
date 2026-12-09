@@ -44,7 +44,7 @@ for (const project of projects) {
   if (projectSlugs.has(project.slug)) errors.push(`Duplicate project slug: ${project.slug}`);
   projectSlugs.add(project.slug);
   if (!project.title) errors.push(`Project ${project.slug} is missing a title.`);
-  if (!["draft", "published"].includes(project.status)) errors.push(`Project ${project.slug} has an invalid status.`);
+  if (!["draft", "published", "archived"].includes(project.status)) errors.push(`Project ${project.slug} has an invalid status.`);
   if (!categorySlugs.has(project.primary_category)) errors.push(`Project ${project.slug} has an unknown primary category.`);
   for (const category of project.categories || []) {
     if (!categorySlugs.has(category)) errors.push(`Project ${project.slug} uses unknown category ${category}.`);
@@ -197,9 +197,9 @@ const carousel = (cards, id, label, railClass) => {
 const album = async (category, title) => {
   const jobs = orderedJobs.get(category) || [];
   if (!jobs.length) return "";
-  const cards = await Promise.all(jobs.map(async project => `<article class="album-card${project.slug === categoryBySlug.get(category).primary_job ? " category-lead" : ""}">
+  const cards = await Promise.all(jobs.map(async project => `<article class="album-card${project === jobs[0] ? " category-lead" : ""}">
     <a href="${projectUrl(project)}">${await imageMarkup({src: project.cover_image, alt: project.cover_alt, sizes: "(max-width: 720px) 77vw, 70vw"})}
-    <small>${project.slug === categoryBySlug.get(category).primary_job ? "Featured project · " : ""}${escapeHtml(project.location)}</small><h3>${escapeHtml(project.title)}</h3></a>
+    <small>${project === jobs[0] ? "Featured project · " : ""}${escapeHtml(project.location)}</small><h3>${escapeHtml(project.title)}</h3></a>
     <p>${escapeHtml(project.summary)}</p></article>`));
   return `<section class="album"><div class="album-heading"><h2>${escapeHtml(title)}</h2><a href="/projects/?category=${category}">View category</a></div>${carousel(cards, `jobs-${category}`, title, "photo-rail")}</section>`;
 };
@@ -269,7 +269,7 @@ const portfolioFilters = [
   `<button type="button" class="filter-button is-active" data-filter="all" aria-pressed="true">All projects <span>${publishedProjects.length}</span></button>`,
   ...visibleCategories.map((category) => {
     const count = publishedProjects.filter((project) => project.categories.includes(category.slug)).length;
-    return `<button type="button" class="filter-button" data-filter="${escapeHtml(category.slug)}" data-order="${escapeHtml(orderedJobs.get(category.slug).map(job => job.slug).join(" "))}" data-lead="${escapeHtml(category.primary_job || "")}" aria-pressed="false">${escapeHtml(category.name)} <span>${count}</span></button>`;
+    return `<button type="button" class="filter-button" data-filter="${escapeHtml(category.slug)}" data-order="${escapeHtml(orderedJobs.get(category.slug).map(job => job.slug).join(" "))}" data-lead="${escapeHtml(orderedJobs.get(category.slug)[0].slug)}" aria-pressed="false">${escapeHtml(category.name)} <span>${count}</span></button>`;
   }),
 ].join("\n");
 

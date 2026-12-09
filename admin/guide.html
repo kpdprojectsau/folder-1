@@ -1,23 +1,76 @@
 <!doctype html>
-<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Adding and editing jobs | KPD Projects</title><style>html{scroll-behavior:smooth}*{box-sizing:border-box}body{margin:0;background:#f6f7f5;color:#0a192c;font:17px/1.65 system-ui,sans-serif;padding:24px 18px max(48px,env(safe-area-inset-bottom))}main{max-width:800px;margin:auto;background:white;border:1px solid #dae1e7;border-radius:10px;padding:clamp(22px,5vw,52px)}h1{font-size:clamp(30px,7vw,44px);line-height:1.15}h2{margin-top:2em;line-height:1.25}a{color:#176ca8}a:focus-visible{outline:3px solid #176ca8;outline-offset:4px}.button{display:inline-block;border-radius:4px;background:#0a192c;color:white;padding:12px 20px;text-decoration:none;min-height:48px}li{margin:10px 0}.note{background:#f1f6fa;padding:18px;border-left:3px solid #176ca8}code{overflow-wrap:anywhere}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style></head><body><main>
-<p>KPD PROJECTS · WEBSITE GUIDE</p><h1>Add a job once. The website does the rest</h1>
-<p><a class="button" href="/admin/">Open project editor</a></p>
-<p>Sign in using <strong>Login with GitHub</strong>. If prompted, sign in to the private KPD Site first, then GitHub. Only approved GitHub accounts with website repository write access can save or publish jobs. Visitors cannot change your website.</p>
-<p class="note">The editor connection and automatic publishing are set up. Sign in with an approved GitHub account. A new staff member needs website repository write access and access to the private KPD Site; ask the owner to arrange this. <a href="https://kpd-projects-portfolio.pastelpoppy3.chatgpt.site/editor-setup">Owner connection setup/recovery</a> is only needed when maintaining account settings, not when adding a job.</p>
-<h2>1. Add a completed job</h2><ol>
-<li>Choose <strong>Completed projects → New completed project</strong>.</li>
-<li>Enter the title, short <strong>Page URL</strong> (lower-case words separated by hyphens), suburb and summary. Add a detailed description and scope of work if helpful. Leave the completion date empty if unknown.</li>
-<li>Select the primary category and all applicable categories. Include the primary category in that list.</li>
-<li>Upload a cover photo. Add gallery photos with <strong>Add gallery photo</strong>. Write alternative text describing each picture; captions are optional. JPEG, PNG and WebP up to 12 MB are accepted. Export iPhone HEIC pictures as JPEG first.</li>
-<li>Leave <strong>Publication status</strong> as <strong>Draft</strong>, then <strong>Save</strong>. Check the preview beside the form. On smaller screens, use the preview control.</li>
-<li>When ready, set the job's <strong>Publication status → Published</strong> and save again. In the toolbar, choose <strong>Status → Ready</strong>, then <strong>Publish → Publish now</strong>. These are two separate controls: the job field controls public visibility; the toolbar status controls editorial approval.</li>
-</ol><p>Upload once: portrait, landscape and square photos can be mixed freely. The website keeps their proportions, limits their display height and automatically makes fast-loading sizes. You do not need to resize photos, make thumbnails or edit page layouts.</p>
-<h2>2. Edit, hide or remove a job</h2><p>Open <strong>Completed projects</strong>, choose the job, change its text/photos, then preview, save and publish the update.</p><ul><li><strong>Hide a job:</strong> set Publication status to Draft and publish that change. This keeps the record but removes it from the public website.</li><li><strong>Remove permanently:</strong> use Delete entry. Hiding is safer if you might need it again. GitHub history provides a recovery path.</li><li><strong>Change a page URL:</strong> avoid this after publication. If necessary, enter the old path (for example <code>/projects/old-job-name/</code>) in Previous URLs so old links still work.</li></ul>
-<h2>3. Add or rename a category</h2><p>Open <strong>Portfolio settings → Categories</strong>. Add or edit the name, URL name, description, display order and visibility, then save and publish. Keep the URL name unchanged when only changing the display name. Lower display-order numbers appear first. Empty categories stay hidden automatically.</p>
-<h2>4. Choose the first job and order a category</h2><p>Open <strong>Portfolio settings → Categories</strong> and expand a category. Choose its <strong>Primary job</strong> from the published jobs assigned to that category. It appears first and larger on the homepage and when visitors filter the portfolio. Use <strong>Job order</strong> to add and drag other jobs into position. Remaining jobs follow their numeric Display order. Save and publish the category settings.</p>
-<h2>5. Preview, publish and check</h2><p>The editor preview shows your job and its natural photo shapes. <strong>Save</strong> keeps work in a GitHub draft branch; it does not update the live website. Set the toolbar's <strong>Status → Ready</strong>, then <strong>Publish → Publish now</strong> merges it into the main website content. GitHub Actions then validates everything, processes the photos and releases the site. Allow a few minutes, then refresh the public project page.</p>
-<p>A job must have both Publication status set to Published and the editorial change published. The private review Site is a separate deployment; routine editor publishing updates <strong>kpdprojects.com.au</strong>, not automatically the private review copy.</p>
-<h2>If something goes wrong</h2><ul><li><strong>Sign-in expired:</strong> sign out of the editor and log in again. GitHub editor sessions expire; no changes are made by signing in.</li><li><strong>Photo rejected:</strong> use JPEG, PNG or WebP, under 12 MB. Convert HEIC using your phone/photo app’s Export as JPEG option. Keep your originals.</li><li><strong>Publish did not appear:</strong> check <a href="https://github.com/kpdprojectsau/folder-1/actions">the website build</a>. A failed check leaves the last successful website online. Fix the field or photo named in the error and publish again.</li></ul>
-<h2>Backups</h2><p>Everything is stored in your GitHub repository. Choose <strong>Code → Download ZIP</strong> there to back up the project JSON, categories and original uploads. Git history keeps previous versions. Photos and job content are not locked into a paid CMS.</p>
-<p><a href="/admin/">Open editor</a> · <a href="https://kpdprojects.com.au/projects/">View public projects</a> · <a href="https://github.com/kpdprojectsau/folder-1">Website repository</a></p>
-</main></body></html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Manage your portfolio | KPD Projects</title>
+  <link rel="icon" href="/assets/kpd-night.webp">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f7fa; color: #102235; font: 1.04rem/1.6 system-ui, sans-serif; }
+    header { background: #08182a; color: white; }
+    .wrap { max-width: 64rem; margin: auto; padding: 2rem max(1rem, 4vw); }
+    .brand { display: flex; align-items: center; gap: .7rem; font-weight: 750; }
+    .brand img { width: 3rem; height: auto; }
+    h1 { margin: 1.25rem 0 .5rem; font-size: clamp(2.1rem, 6vw, 3.6rem); line-height: 1.08; letter-spacing: -.04em; }
+    header p { max-width: 60ch; color: #d3e2ef; margin: .7rem 0 1.6rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+    a { color: #075894; font-weight: 650; }
+    .actions a { display: inline-flex; align-items: center; min-height: 46px; padding: .65rem 1rem; background: #173553; color: #fff; border: 1px solid #56718c; border-radius: .4rem; text-decoration: none; }
+    .actions a:first-child { background: #0a5da8; border-color: #629fd5; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #2883ca; outline-offset: 3px; }
+    h2 { margin: 0 0 .65rem; line-height: 1.25; }
+    .publish { background: white; padding: 1.2rem 1.4rem; border-left: 4px solid #1873b7; margin-bottom: 2rem; }
+    p { margin: .5rem 0; }
+    details { background: white; padding: 0 1.2rem; border: 1px solid #cbd5df; border-radius: .4rem; margin: .55rem 0; }
+    summary { cursor: pointer; padding: .95rem 0; font-weight: 700; }
+    details[open] { padding-bottom: .8rem; }
+    ol, ul { padding-left: 1.4em; margin: .25rem 0 .85rem; }
+    li + li { margin-top: .55rem; }
+    footer { margin-top: 1.5rem; }
+    code { overflow-wrap: anywhere; }
+    @media(max-width: 34rem) { .actions { display: grid; } .wrap { padding-block: 1.5rem; } }
+  </style>
+</head>
+<body>
+  <header><div class="wrap">
+    <div class="brand"><img src="/assets/kpd-night.webp" alt="">KPD Projects</div>
+    <h1>Manage your portfolio</h1>
+    <p>Choose a task below. Sign in with the GitHub account that can edit the KPD website. If prompted, sign in to the private KPD Site first.</p>
+    <nav class="actions" aria-label="Editor shortcuts">
+      <a href="/admin/#/collections/projects/new">Add a job</a>
+      <a href="/admin/#/collections/projects">Manage jobs</a>
+      <a href="/admin/#/collections/portfolio_settings/entries/categories">Manage categories</a>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <section class="publish">
+      <h2>How changes go live</h2>
+      <p><strong>Save</strong> keeps an edit in the editorial workflow for review. When it’s ready, choose <strong>Status → Ready</strong>, then <strong>Publish → Publish now</strong>. Allow a few minutes for the public website to rebuild.</p>
+      <p>For jobs, <strong>Website visibility</strong> determines the result of publishing. Choose <strong>Published</strong> to show a job, <strong>Archived</strong> to take it offline, or <strong>Draft</strong> while preparing it.</p>
+    </section>
+    <h2>Jobs and photos</h2>
+    <details open><summary>Add a job</summary><ol>
+      <li>Choose <strong>Add a job</strong>. Enter the title, suburb, short summary and a page URL such as <code>staircase-tiling-epping</code>.</li>
+      <li>Choose a <strong>Primary category</strong>. Pick any <strong>Additional categories</strong> where visitors should also find this job.</li>
+      <li>Add a cover photo and describe what it shows in the alternative text field. Add gallery photos, a before-and-after pair, a completion date or the scope of work if available.</li>
+      <li>Check the project preview. Set <strong>Website visibility → Published</strong>, save and publish. The job will appear on its own page and in its visible categories.</li>
+    </ol></details>
+    <details><summary>Edit a job or update its photos</summary><p>Choose <strong>Manage jobs</strong> and open the job by title and suburb. Change the text or cover, drag gallery photos into order, or add matching photos under <strong>Before-and-after comparisons</strong>. Save and publish the edit.</p><p>Use JPEG, PNG or WebP images up to 12 MB each. Export iPhone HEIC photos as JPEG first. The website creates the display sizes. Alternative text describes the image for people using screen readers. Captions are optional.</p></details>
+    <details><summary>Archive or restore a job</summary><p>Open the job, choose <strong>Website visibility → Archived</strong>, then save and publish. Its public page, cards and gallery links disappear in the next release. Its text, photos and category selections stay in the editor.</p><p>To restore it, open <strong>Manage jobs → Filter by → Archived</strong>, select the job, change its visibility to <strong>Published</strong>, then save and publish. Keeping its page URL restores the same link.</p></details>
+    <details><summary>Change a job’s page URL</summary><p>Editing a title or suburb can be done without changing the URL. If the URL must change, add its previous path under <strong>Previous URLs</strong>, for example <code>/projects/old-job-name/</code>. Publish and check that the old link opens the renamed job.</p></details>
+    <h2 style="margin-top:2rem">Categories and featured jobs</h2>
+    <details><summary>Create, rename or hide a category</summary><ol>
+      <li>Choose <strong>Manage categories → Add category</strong>. Enter the name, a short URL name such as <code>bathrooms</code>, and a display order. Lower numbers appear first. Turn on <strong>Show category</strong>, then save and publish.</li>
+      <li>Open a job and assign the new category under <strong>Primary category</strong> or <strong>Additional categories</strong>. Publish that job. The category appears once it contains a published job.</li>
+    </ol><p>To rename a category, edit its name and keep its URL name. To hide the category section and filter, turn off <strong>Show category</strong> and publish. Published jobs still have their own pages and can appear under All projects. Archive a job to take it offline everywhere.</p></details>
+    <details><summary>Choose a category’s primary job or rearrange its jobs</summary><ol>
+      <li>Open <strong>Manage categories</strong> and use the chevron beside the category you want, such as Tiling projects.</li>
+      <li>Under <strong>Primary job</strong>, search by title or suburb and choose a published job assigned to this category. If it belongs elsewhere, update and publish the job’s categories first.</li>
+      <li>Under <strong>Job order</strong>, add the other jobs you want to position and drag them into order. Save and publish the category settings.</li>
+    </ol><p>The primary job opens the category carousel and leads the filtered portfolio. Jobs outside the custom list follow by their numeric <strong>Display order</strong>. If the primary job is archived or left blank, the first eligible job takes its place.</p></details>
+    <details><summary>Check a release or recover an earlier edit</summary><p>Open the <a href="/projects/">public portfolio</a> and select the category you changed. If an edit hasn’t appeared, check the <a href="/admin/#/workflow">editorial workflow</a> for a saved draft, then the latest <a href="https://github.com/kpdprojectsau/folder-1/actions">website build</a> for a publishing error.</p><p>Project records and uploaded originals have version history in the <a href="https://github.com/kpdprojectsau/folder-1">website repository</a>. Use Archive for routine removal. Delete entry removes the saved job record and recovery requires its history.</p></details>
+    <details><summary>Where to change site-wide content or find enquiries</summary><p>Use the portfolio editor for jobs, photos and categories. The shared navigation, homepage and privacy text live in the <a href="https://github.com/kpdprojectsau/folder-1/blob/main/scripts/build.mjs">page templates</a>. Colours, type and spacing live in the <a href="https://github.com/kpdprojectsau/folder-1/blob/main/styles.css">stylesheet</a>. You can also request those changes in this chat.</p><p>Submitted quote requests appear in the <strong>Quote Enquiries</strong> tab of KPD’s existing Google Sheet. Photos emailed by customers arrive separately in the business inbox.</p></details>
+  </main>
+</body></html>

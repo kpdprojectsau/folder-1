@@ -128,6 +128,32 @@ test("a newly added job with mixed photos builds without template edits", async 
     const portfolio = await readFile(path.join(site, "dist/client/projects/index.html"), "utf8");
     assert.equal((portfolio.match(/data-project-card/g) || []).length, 1, "Multiple categories do not duplicate a job");
     assert.ok(!portfolio.includes('data-filter="empty"') && !portfolio.includes('data-filter="hidden"'), "Empty and hidden categories do not create blank sections");
+    // A stored primary selection must survive archival and restoration.
+    const categoriesPath = path.join(site, "content/categories.json");
+    const settings = JSON.parse(await readFile(categoriesPath, "utf8"));
+    const primaryJob = { ...project, title: "Primary job", slug: "primary-job", display_order: 100 };
+    const primaryPath = path.join(site, "content/projects/primary-job.json");
+    settings.categories[0].primary_job = primaryJob.slug;
+    settings.categories[0].job_order = [project.slug];
+    await writeFile(categoriesPath, JSON.stringify(settings));
+    for (const status of ["published", "archived", "published"]) {
+      await writeFile(primaryPath, JSON.stringify({ ...primaryJob, status }));
+      execFileSync(process.execPath, [path.join(site, "scripts/build.mjs")]);
+      const expected = status === "archived" ? project : primaryJob;
+      const listing = await readFile(path.join(site, "dist/client/projects/index.html"), "utf8");
+      assert.ok(listing.includes(`data-lead="${expected.slug}"`));
+      const home = await readFile(path.join(site, "dist/client/index.html"), "utf8");
+      assert.ok(home.includes(`class="album-card category-lead">\n    <a href="/projects/${expected.slug}/"`));
+      const primaryPage = path.join(site, "dist/client/projects/primary-job/index.html");
+      if (status === "archived") {
+        await assert.rejects(stat(primaryPage), /ENOENT/);
+        assert.ok(!home.includes("/projects/primary-job/"));
+        assert.ok(!listing.includes('data-slug="primary-job"'));
+        assert.ok(!(await readFile(path.join(site, "dist/client/sitemap.xml"), "utf8")).includes("primary-job"));
+      } else {
+        assert.ok((await stat(primaryPage)).isFile());
+      }
+    }
     let preview;
     vm.runInNewContext(await readFile(path.join(repository, "admin/preview.js"), "utf8"), {
       CMS: { registerPreviewTemplate: (_, template) => { preview = template; }, registerPreviewStyle: () => {} },

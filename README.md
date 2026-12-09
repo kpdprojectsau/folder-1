@@ -7,7 +7,7 @@ The website remains a static GitHub Pages site for `https://kpdprojects.com.au/`
 - Every job is stored once in `content/projects/`.
 - Categories, their names, order and visibility are stored in `content/categories.json`.
 - `npm run build` creates the homepage selection, the filterable portfolio, each project page, redirects and the sitemap in `dist/client/`. This directory alone is published by GitHub Pages. The private Site also uses `dist/server/index.js` for the editor connection.
-- Draft projects are never included in the public build.
+- Only projects marked Published are included in the public build. Draft and Archived jobs stay in the editor.
 - Empty or hidden categories are not displayed.
 - A project may use several categories without creating duplicate cards or pages.
 - The homepage groups published projects by category and highlights the chosen primary job first.
@@ -24,15 +24,15 @@ Visitors need no third-party layout or image-processing library. The build uses 
 4. Select the primary category and any additional categories.
 5. Upload a cover image: portrait, landscape or square JPEG, PNG or WebP, up to 12 MB. Add clear alternative text that describes what is visible. No manual cropping or resizing is needed. Export HEIC phone photos as JPEG first.
 6. Add gallery photos, captions and alternative text. Add a before-and-after pair only when suitable matching photos are available.
-7. Leave **Publication status** as **Draft** while checking the editor preview.
-8. Save the draft. When ready, set **Publication status → Published**, save again, then set the toolbar's **Status → Ready** and choose **Publish → Publish now**.
+7. Leave **Website visibility** as **Draft** while checking the editor preview.
+8. Save the draft. When ready, set **Website visibility → Published**, save again, then set the toolbar's **Status → Ready** and choose **Publish → Publish now**.
 
 Do not add a completion date when it is unknown. Optional fields disappear from the public page when left blank. You can mix different photo shapes in the same gallery. Upload once, check the preview, then publish; the build creates all required website copies. See `PHOTO_GUIDE.md` for details.
 
 ### 2. Edit, unpublish or remove a job
 
 - To edit: open the job, make the change, preview it, then publish the update.
-- To unpublish: change **Publication status** to **Draft**, then publish that change. The job remains in the content archive but disappears from the public site.
+- To unpublish: change **Website visibility** to **Archived**, then publish that change. The job remains in the content archive but disappears from the public site.
 - To remove permanently: use **Delete entry**. Unpublishing is safer when the project may be needed later.
 - If a page URL must change, add the old path to **Previous URLs** before publishing so visitors are redirected.
 
@@ -51,7 +51,7 @@ Open **Portfolio settings → Categories** and edit a category. Choose a publish
 
 - The editor provides a project-card preview while content is being entered.
 - **Save** creates or updates a draft in the editorial workflow.
-- Set the toolbar's workflow **Status → Ready**, then **Publish → Publish now** merges the approved content into `main`. This toolbar status is separate from the job's **Publication status** field.
+- Set the toolbar's workflow **Status → Ready**, then **Publish → Publish now** merges the approved content into `main`. This toolbar status is separate from the job's **Website visibility** field.
 - GitHub Actions then checks the content, builds the static pages and deploys them to GitHub Pages.
 
 ## One-time editor and hosting setup
@@ -59,7 +59,7 @@ Open **Portfolio settings → Categories** and edit a category. Choose a publish
 The public website, GitHub Pages Actions source and repository-limited GitHub App connection are configured. Owner sign-in, saving/removing an unpublished edit, photo upload and publishing through the editor were verified on 17 October 2026. The steps below are retained for recovery or a future owner transfer; they are not outstanding daily setup tasks. Do not recreate the app when simply adding a job. See `OPERATIONS_AUDIT.md` for the handover and verification record.
 
 1. In the GitHub repository, open **Settings → Pages** and set **Source** to **GitHub Actions**. The included `.github/workflows/deploy-pages.yml` workflow will then build and publish every approved change.
-2. Open `https://kpd-projects-portfolio.pastelpoppy3.chatgpt.site/editor-setup`, sign in to the private Site and use the **kpdprojectsau** GitHub account to register the prepared private GitHub App. Review and approve its contents/pull-requests write and metadata read permissions. Install it on **Only select repositories → folder-1**, not all repositories. The connection stores its client credentials encrypted in managed Sites D1; no secrets need to be copied into files, chat or browser source. No Netlify account is required.
+2. Open `https://kpd-projects-portfolio.kdkila.chatgpt.site/editor-setup`, sign in to the private Site and use the **kpdprojectsau** GitHub account to register the prepared private GitHub App. Review and approve its contents/pull-requests write and metadata read permissions. Install it on **Only select repositories → folder-1**, not all repositories. The connection stores its client credentials encrypted in managed Sites D1; no secrets need to be copied into files, chat or browser source. No Netlify account is required.
 3. Open `/admin/`, sign in with GitHub, save a draft and preview it. The app and the signed-in user must both have permission to edit this exact repository. Sign in again when the eight-hour GitHub session expires. The app does not retain user or refresh tokens on the server.
 
 The editor has a built-in plain-English guide at `/admin/guide.html`. Publishing updates the public GitHub Pages website; the private review Site is separately deployed and does not automatically follow routine CMS commits. The public domain is not moved to Sites, and the private Site audience is preserved.

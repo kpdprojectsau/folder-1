@@ -1,6 +1,6 @@
 // GitHub credentials for the existing Decap editor, not a replacement for Sites sign-in.
 // The website remains static; only these setup and authentication routes use the Worker.
-export const SITE_ORIGIN = "https://kpd-projects-portfolio.pastelpoppy3.chatgpt.site";
+export const SITE_ORIGIN = "https://kpd-projects-portfolio.kdkila.chatgpt.site";
 export const REPOSITORY = "kpdprojectsau/folder-1";
 const OWNER_ID = 281896408;
 const REPOSITORY_ID = 1229704984;
@@ -117,8 +117,9 @@ export function createHandler(fetcher = fetch) {
         if (!app) return page("One-time connection required", "<p>The owner must finish the GitHub registration before jobs can be edited.</p><a class=\"button\" href=\"/editor-setup\">Open setup</a>", { status: 503 });
         const verifier = random();
         const { flow, header } = await flowCookie(request, env, "authorization", { origin, verifier });
+        // GitHub returns to the registered callback, including for apps created before the Site moved.
         const target = new URL("https://github.com/login/oauth/authorize");
-        target.search = new URLSearchParams({ client_id: app.client_id, redirect_uri: CALLBACK, state: flow.state, code_challenge: b64(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(verifier)))), code_challenge_method: "S256", allow_signup: "false" }).toString();
+        target.search = new URLSearchParams({ client_id: app.client_id, state: flow.state, code_challenge: b64(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(verifier)))), code_challenge_method: "S256", allow_signup: "false" }).toString();
         return new Response(null, { status: 302, headers: { Location: target.href, "Set-Cookie": header, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
       }
       if (route === "/auth/github/callback" && request.method === "GET") {
@@ -127,7 +128,7 @@ export function createHandler(fetcher = fetch) {
         const app = await config(env);
         const code = url.searchParams.get("code");
         if (!app || !code || code.length > 200) throw new Error("Incomplete authorization");
-        const response = await fetcher("https://github.com/login/oauth/access_token", { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: app.client_id, client_secret: app.client_secret, code, redirect_uri: CALLBACK, code_verifier: flow.verifier, repository_id: String(REPOSITORY_ID) }) });
+        const response = await fetcher("https://github.com/login/oauth/access_token", { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: app.client_id, client_secret: app.client_secret, code, code_verifier: flow.verifier, repository_id: String(REPOSITORY_ID) }) });
         const token = await response.json();
         if (!response.ok || !token.access_token || token.error) return popup(flow.origin, { message: "GitHub could not complete sign-in. Close this window and try again." }, false);
         const repository = await fetcher(`https://api.github.com/repos/${REPOSITORY}`, { headers: { ...apiHeaders, Authorization: `Bearer ${token.access_token}` } });
