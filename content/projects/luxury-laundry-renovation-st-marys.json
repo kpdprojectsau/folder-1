@@ -1,0 +1,39 @@
+{
+  "title": "Luxury Laundry Renovation",
+  "slug": "luxury-laundry-renovation-st-marys",
+  "status": "draft",
+  "primary_category": "tiling",
+  "location": "St Marys",
+  "summary": "This laundry was transformed into a stylish and functional space, featuring new marble floor and splashback tiling, custom shaker-style cabinetry, a modern benchtop and elegant brushed gold fittings. The renovation maximises storage and functionality while delivering a sophisticated, high-end finish with attention to detail throughout.",
+  "scope": [
+    "New Marble-Look Floor And Splashback Tiling.",
+    "Custom Cabinetry To Maximise Storage Space.",
+    "Modern Benchtop And Brushed Gold Fittings.",
+    "Improved Functionality And Overall Aesthetic With A Premium Finish."
+  ],
+  "cover_image": "/assets/projects/uploads/display.heic",
+  "cover_alt": "Laundry renovation with marble tiles, shaker cabinetry and gold tapware.",
+  "gallery": [
+    {
+      "image": "/assets/projects/uploads/img_2194.heic",
+      "alt": "Newly installed marble floor and full-height wall tiling."
+    },
+    {
+      "image": "/assets/projects/uploads/after.heic",
+      "alt": "Renovated laundry with custom cabinetry."
+    }
+  ],
+  "before_after": [
+    {
+      "before_caption": "Before",
+      "after_caption": "After",
+      "label": "Luxury Laundry Transformation",
+      "before_image": "/assets/projects/uploads/before.heic",
+      "before_alt": "Stripped laundry with outdated floor tiles and exposed plumbing.",
+      "after_alt": "Renovated laundry with marble tiles, shaker cabinetry and gold fittings.",
+      "after_image": "/assets/projects/uploads/after.heic"
+    }
+  ],
+  "display_order": 100,
+  "redirect_from": []
+}
