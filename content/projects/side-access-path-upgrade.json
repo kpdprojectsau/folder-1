@@ -3,14 +3,16 @@
   "slug": "side-access-path-upgrade-gordon",
   "status": "published",
   "primary_category": "outdoor-works",
-  "categories": ["outdoor-works"],
+  "categories": [
+    "outdoor-works"
+  ],
   "location": "Gordon",
   "summary": "We prepared the narrow side access and installed a clean stepping-stone path with decorative gravel, creating a practical, low-maintenance walkway.",
   "description": "We prepared the narrow side passage, laid stepping stones and filled the spaces with decorative gravel to make the path easier to maintain.",
   "scope": [
     "Prepared the narrow side access",
-    "Installed a stepping-stone path",
-    "Added a decorative gravel finish"
+    "Added a decorative drainage gravel",
+    "Installed a stepping-stone path"
   ],
   "completion_date": "",
   "cover_image": "/assets/projects/kpd-03-path-gordon/after-primary-1400.jpg",
@@ -49,7 +51,6 @@
       "after_caption": "After"
     }
   ],
-  "featured": true,
   "display_order": 1,
   "review": {
     "quote": "KPD Projects were excellent from start to finish. They transformed the side access of our home into a neat, practical walkway and made sure the surrounding garden area was left tidy. The workmanship was clean, the team was easy to deal with, and the finished result looks great. Highly recommend.",
@@ -57,5 +58,6 @@
     "context": "Gordon customer",
     "rating": 5
   },
-  "redirect_from": []
+  "redirect_from": [],
+  "featured": true
 }
