@@ -17,8 +17,8 @@
       "primary_job": "outdoor-staircase-tile-repair-epping"
     },
     {
-      "slug": "commercial-works",
-      "name": "Commercial works",
+      "slug": "demolition",
+      "name": "Demolition",
       "description": "Practical commercial demolition and site preparation.",
       "order": 3,
       "visible": true,
