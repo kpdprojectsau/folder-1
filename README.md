@@ -22,17 +22,16 @@ Visitors need no third-party layout or image-processing library. The build uses 
 2. Choose **Completed projects**, then **New completed project**.
 3. Add the title, a short page URL, location, summary and optional detailed description.
 4. Select the primary category and any additional categories.
-5. Upload a cover image: portrait, landscape or square JPEG, PNG or WebP, up to 12 MB. Add clear alternative text that describes what is visible. No manual cropping or resizing is needed. Export HEIC phone photos as JPEG first.
+5. Upload a cover image: portrait, landscape or square JPEG, PNG, WebP or HEIC, up to 12 MB. Add clear alternative text that describes what is visible. No manual cropping or resizing is needed.
 6. Add gallery photos, captions and alternative text. Add a before-and-after pair only when suitable matching photos are available.
-7. Leave **Website visibility** as **Draft** while checking the editor preview.
-8. Save the draft. When ready, set **Website visibility → Published**, save again, then set the toolbar's **Status → Ready** and choose **Publish → Publish now**.
+Choose **Save draft**, **Publish** or **Archive** under **Job actions**. Each action saves directly and the site rebuilds automatically.
 
 Do not add a completion date when it is unknown. Optional fields disappear from the public page when left blank. You can mix different photo shapes in the same gallery. Upload once, check the preview, then publish; the build creates all required website copies. See `PHOTO_GUIDE.md` for details.
 
 ### 2. Edit, unpublish or remove a job
 
 - To edit: open the job, make the change, preview it, then publish the update.
-- To unpublish: change **Website visibility** to **Archived**, then publish that change. The job remains in the content archive but disappears from the public site.
+- To unpublish: choose **Archive**. The job remains in the content archive but disappears from the public site.
 - To remove permanently: use **Delete entry**. Unpublishing is safer when the project may be needed later.
 - If a page URL must change, add the old path to **Previous URLs** before publishing so visitors are redirected.
 
@@ -50,8 +49,7 @@ Open **Portfolio settings → Categories** and edit a category. Choose a publish
 ### 5. Preview and publish changes
 
 - The editor provides a project-card preview while content is being entered.
-- **Save** creates or updates a draft in the editorial workflow.
-- Set the toolbar's workflow **Status → Ready**, then **Publish → Publish now** merges the approved content into `main`. This toolbar status is separate from the job's **Website visibility** field.
+- **Publish** saves to the public website branch and starts the build.
 - GitHub Actions then checks the content, builds the static pages and deploys them to GitHub Pages.
 
 ## One-time editor and hosting setup

@@ -3,10 +3,10 @@
 The [job editor](https://kpdprojects.com.au/admin/) is connected. Adding photos is **upload once, preview, publish**.
 
 1. Open **Completed projects → New completed project**. Enter the job details and select its categories.
-2. Choose a cover photo and add gallery photos. Portrait, landscape and square photos can be mixed freely. Use JPEG, PNG or WebP files up to 12 MB each. If an iPhone photo is HEIC, export/share it as JPEG first.
+2. Choose a cover photo and add gallery photos. Portrait, landscape and square photos can be mixed freely. Use JPEG, PNG, WebP or HEIC files up to 12 MB each.
 3. Write a short description of each photo in its alternative text field; add a caption when useful.
 4. Check the editor preview. Photos keep their proportions and fit within compact limits. No thumbnail files, crop settings or HTML changes are needed.
-5. Keep **Publication status** as Draft until ready. To publish, set it to Published, save, then change the toolbar's **Status → Ready** and choose **Publish → Publish now**. Website image sizes are created during the build.
+Choose **Save draft**, **Publish** or **Archive** under **Job actions**. Each action saves directly and the site rebuilds automatically.
 
 To replace a photo later, open the same job, choose the replacement, check its description, preview and publish again. Reordering gallery entries changes their display order. Selecting a different cover updates both the project card and project cover automatically.
 

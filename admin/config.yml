@@ -6,7 +6,7 @@ backend:
   base_url: https://kpd-projects-portfolio.kdkila.chatgpt.site
   auth_endpoint: auth/github
 
-publish_mode: editorial_workflow
+publish_mode: simple
 local_backend: true
 site_url: https://kpdprojects.com.au
 display_url: https://kpdprojects.com.au
@@ -46,17 +46,13 @@ collections:
         widget: string
         pattern: ["^[a-z0-9]+(?:-[a-z0-9]+)*$", "Use lower-case letters, numbers and hyphens only."]
         hint: "Example: side-access-path-upgrade-gordon. Avoid changing after publication."
-      - label: Website visibility
+      - label: Job actions
         name: status
-        widget: select
-        options:
-          - { label: Draft, value: draft }
-          - { label: Published, value: published }
-          - { label: Archived, value: archived }
+        widget: job-actions
         default: draft
-        hint: Draft while preparing a job, Published to show it, or Archived to hide it and keep its photos. Publish the change to update the website.
       - label: Primary category
         name: primary_category
+        required: false
         widget: relation
         collection: portfolio_settings
         file: categories
@@ -76,9 +72,11 @@ collections:
         hint: The primary category is included automatically. Select any other categories where this job should appear.
       - label: Suburb or general location
         name: location
+        required: false
         widget: string
       - label: Short summary
         name: summary
+        required: false
         widget: text
         hint: One or two sentences used on project cards and in search previews.
       - label: Detailed description
@@ -102,14 +100,16 @@ collections:
         required: false
       - label: Cover image
         name: cover_image
+        required: false
         widget: image
         choose_url: false
-        hint: "Upload a portrait, landscape or square JPEG, PNG or WebP. Website sizes are created automatically on publication. Export HEIC photos as JPEG first."
+        hint: "Upload a portrait, landscape or square JPEG, PNG, WebP or HEIC. Website sizes are created automatically on publication."
         media_library:
           config:
             max_file_size: 12000000
       - label: Cover image alternative text
         name: cover_alt
+        required: false
         widget: string
         hint: Describe what is visible for visitors who cannot see the image.
       - label: Cover image caption
@@ -127,7 +127,7 @@ collections:
         summary: "{{fields.caption}}"
         hint: "Mix photo shapes freely. No cropping or manual resizing is required; website copies are generated when published."
         fields:
-          - { label: Photo, name: image, widget: image, choose_url: false, hint: "Use JPEG, PNG or WebP. Export HEIC as JPEG first.", media_library: { config: { max_file_size: 12000000 } } }
+          - { label: Photo, name: image, widget: image, choose_url: false, hint: "Use JPEG, PNG, WebP or HEIC.", media_library: { config: { max_file_size: 12000000 } } }
           - { label: Alternative text, name: alt, widget: string }
           - { label: Caption, name: caption, widget: string, required: false }
       - label: Before-and-after comparisons
@@ -141,10 +141,10 @@ collections:
         summary: "{{fields.label}}"
         fields:
           - { label: Comparison label, name: label, widget: string, required: false }
-          - { label: Before photo, name: before_image, widget: image, choose_url: false, hint: "JPEG, PNG or WebP; HEIC must be exported as JPEG.", media_library: { config: { max_file_size: 12000000 } } }
+          - { label: Before photo, name: before_image, widget: image, choose_url: false, hint: "JPEG, PNG, WebP or HEIC.", media_library: { config: { max_file_size: 12000000 } } }
           - { label: Before alternative text, name: before_alt, widget: string }
           - { label: Before caption, name: before_caption, widget: string, default: Before, required: false }
-          - { label: After photo, name: after_image, widget: image, choose_url: false, hint: "JPEG, PNG or WebP; HEIC must be exported as JPEG.", media_library: { config: { max_file_size: 12000000 } } }
+          - { label: After photo, name: after_image, widget: image, choose_url: false, hint: "JPEG, PNG, WebP or HEIC.", media_library: { config: { max_file_size: 12000000 } } }
           - { label: After alternative text, name: after_alt, widget: string }
           - { label: After caption, name: after_caption, widget: string, default: After, required: false }
       - label: Display order

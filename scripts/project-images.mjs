@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
+import decodeHeic from "heic-decode";
 
 const widths = [400, 800, 1200, 1600];
 const preset = "sharp-0.35.5-webp82-auto-orient-max2400-v1";
@@ -14,13 +15,20 @@ export const createProjectImages = ({ root, cacheDirectory = path.join(root, ".c
     const sourcePath = path.resolve(root, String(src).replace(/^\//, ""));
     const allowedRoot = `${path.resolve(root, "assets/projects")}${path.sep}`;
     if (!sourcePath.startsWith(allowedRoot)) throw new Error(`Project photo must be inside assets/projects: ${src}`);
-    const input = await readFile(sourcePath).catch(() => { throw new Error(`Project photo not found: ${src}`); });
+    let input = await readFile(sourcePath).catch(() => { throw new Error(`Project photo not found: ${src}`); });
     let metadata;
     try { metadata = await sharp(input).metadata(); } catch {
-      throw new Error(`Cannot read project photo ${src}. Use JPEG, PNG or WebP; export HEIC photos as JPEG first.`);
+      throw new Error(`Cannot read project photo ${src}. Use a valid JPEG, PNG, WebP or HEIC photo.`);
+    }
+    if (metadata.format === "heif" && /\.hei[cf]$/i.test(src)) {
+      if (metadata.width * metadata.height > 64000000) throw new Error(`Project photo exceeds 64 megapixels: ${src}`);
+      const decoded = await decodeHeic({ buffer: input });
+      input = await sharp(decoded.data, { raw: { width: decoded.width, height: decoded.height, channels: 4 } })
+        .resize({ width: 1600, height: 2400, fit: "inside", withoutEnlargement: true }).png().toBuffer();
+      metadata = await sharp(input).metadata();
     }
     if (!["jpeg", "png", "webp"].includes(metadata.format) || (metadata.pages || 1) > 1) {
-      throw new Error(`Unsupported project photo ${src}. Use a still JPEG, PNG or WebP; export HEIC photos as JPEG first.`);
+      throw new Error(`Unsupported project photo ${src}. Use a still JPEG, PNG, WebP or HEIC photo.`);
     }
     const rotated = metadata.orientation >= 5 && metadata.orientation <= 8;
     const original = { width: rotated ? metadata.height : metadata.width, height: rotated ? metadata.width : metadata.height };

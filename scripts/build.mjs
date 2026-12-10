@@ -45,6 +45,7 @@ for (const project of projects) {
   projectSlugs.add(project.slug);
   if (!project.title) errors.push(`Project ${project.slug} is missing a title.`);
   if (!["draft", "published", "archived"].includes(project.status)) errors.push(`Project ${project.slug} has an invalid status.`);
+  if (project.status !== "published") continue;
   if (!categorySlugs.has(project.primary_category)) errors.push(`Project ${project.slug} has an unknown primary category.`);
   for (const category of project.categories || []) {
     if (!categorySlugs.has(category)) errors.push(`Project ${project.slug} uses unknown category ${category}.`);

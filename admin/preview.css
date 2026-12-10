@@ -79,3 +79,10 @@ body {
   .cms-preview-cover { max-height: 320px; }
   .cms-preview-gallery { grid-template-columns: 1fr; }
 }
+.job-actions { padding: .75rem; }
+.job-actions p { margin: 0 0 .5rem; }
+.job-actions button { margin: .2rem; padding: .7rem 1rem; background: #132f48; color: white; border: 0; border-radius: 4px; cursor: pointer; font-weight: 700; }
+.job-actions button:nth-of-type(2) { background: #075bab; }
+.job-actions span { display: block; }
+/* Job actions invoke Decap's own validated save. Categories retain its standard toolbar. */
+body:has(.job-actions[data-fallback="false"]) [class*="ToolbarSubSectionFirst"] { position: absolute; clip-path: inset(50%); pointer-events: none; }

@@ -11,8 +11,9 @@
     "db:generate": "drizzle-kit generate"
   },
   "devDependencies": {
-    "sharp": "0.35.5",
+    "drizzle-kit": "0.31.11",
     "drizzle-orm": "0.45.4",
-    "drizzle-kit": "0.31.11"
+    "heic-decode": "2.1.0",
+    "sharp": "0.35.5"
   }
 }

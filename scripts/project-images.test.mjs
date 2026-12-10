@@ -80,7 +80,7 @@ test("identical uploads reuse generated URLs and cached files", async () => {
 
 test("unsupported, missing and invalid paths produce useful errors", async () => {
   await writeFile(path.join(fixtureRoot, "assets/projects/uploads/phone.heic"), "unsupported test file");
-  await assert.rejects(processor.prepare("/assets/projects/uploads/phone.heic"), /HEIC photos as JPEG/);
+  await assert.rejects(processor.prepare("/assets/projects/uploads/phone.heic"), /Cannot read project photo/);
   await assert.rejects(processor.prepare("/assets/projects/uploads/missing.jpg"), /not found/);
   await assert.rejects(processor.prepare("/../outside.jpg"), /inside assets\/projects/);
 });
