@@ -210,18 +210,20 @@ const firstCategory = visibleCategories[0];
 const firstSnapshot = orderedJobs.get(firstCategory?.slug)?.[0];
 const snapshotJobs = firstSnapshot ? [firstSnapshot, ...publishedProjects.filter(job => job !== firstSnapshot)] : publishedProjects;
 const snapshots = await Promise.all(snapshotJobs.map(async project => `<a href="${projectUrl(project)}">${await imageMarkup({src: project.cover_image, alt:project.cover_alt, sizes:"240px"})}<span>${escapeHtml(project.location)}</span></a>`));
-const reviewTiles = await Promise.all(reviewedProjects.map(async project => {
-  const { name, quote, rating } = project.review;
+const renderReview = ({ name, quote, rating }) => {
   const score = Number(rating);
   const stars = Number.isInteger(score) && score >= 1 && score <= 5
     ? `<span class="client-stars" role="img" aria-label="${score} out of 5 stars">${"★".repeat(score)}${"☆".repeat(5 - score)}</span>` : "";
+  return `<blockquote><p>“${escapeHtml(quote.trim())}”</p></blockquote>
+      <div class="client-review-credit">${name?.trim() ? `<strong>${escapeHtml(name.trim())}</strong>` : ""}${stars}</div>`;
+};
+const reviewTiles = await Promise.all(reviewedProjects.map(async project => {
   const cover = await imageMarkup({ src: project.cover_image, alt: project.cover_alt, sizes: "(max-width: 780px) 92vw, 48vw" });
   return `<article class="client-review">
     <div class="client-review-image">${cover}</div>
     <div class="client-review-copy">
       <a href="${projectUrl(project)}">${escapeHtml(project.title)}</a>
-      <blockquote><p>“${escapeHtml(quote.trim())}”</p></blockquote>
-      <div class="client-review-credit">${name?.trim() ? `<strong>${escapeHtml(name.trim())}</strong>` : ""}${stars}</div>
+      ${renderReview(project.review)}
     </div>
   </article>`;
 }));
@@ -352,6 +354,7 @@ const renderProjectPage = async (project) => {
           <div class="project-intro"><div><p class="eyebrow">The project</p><h2>How we approached the job</h2></div><p>${escapeHtml(project.description || project.summary)}</p></div>
           ${scope}
           ${comparisonSection}
+          ${project.review?.quote?.trim() ? `<section class="detail-section" aria-labelledby="customer-review-title"><div class="section-heading"><h2 id="customer-review-title">Customer review</h2></div>${renderReview(project.review)}</section>` : ""}
           ${gallery}
 
         </div>
