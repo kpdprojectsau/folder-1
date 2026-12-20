@@ -1,0 +1,48 @@
+{
+  "title": "Laundry and Kitchen Splash-Back Tiling",
+  "slug": "laundry-and-kitchen-splash-back-tiling-coogee",
+  "status": "draft",
+  "primary_category": "tiling",
+  "categories": [
+    "tiling"
+  ],
+  "location": "Coogee",
+  "summary": "Levelling and tiling of existing laundry flooring using 600 × 600mm tiles, along with installation of a kitchen subway tile splash-back, including grouting and aluminium edge trims.",
+  "scope": [],
+  "cover_image": "/assets/projects/uploads/after_display.jpg",
+  "cover_alt": "Finished Kitchen Splash-Back",
+  "gallery": [
+    {
+      "image": "/assets/projects/uploads/after_display.jpg",
+      "alt": "Finished Kitchen Splash-Back"
+    }
+  ],
+  "before_after": [
+    {
+      "before_caption": "Before",
+      "after_caption": "After",
+      "label": "Kitchen Splash-Back",
+      "before_image": "/assets/projects/uploads/before-1-.jpg",
+      "after_image": "/assets/projects/uploads/after_display.jpg",
+      "before_alt": "Bare Kitchen Splach-Back",
+      "after_alt": "Finished Kitchen Splash-Back"
+    },
+    {
+      "before_caption": "Before",
+      "after_caption": "After",
+      "label": "Laundry",
+      "before_image": "/assets/projects/uploads/before-laundry-.jpg",
+      "after_image": "/assets/projects/uploads/img_2823.jpg",
+      "before_alt": "Old Laundry Flooring",
+      "after_alt": "Finished Tiled Laundry"
+    }
+  ],
+  "featured": true,
+  "display_order": 100,
+  "review": {
+    "quote": "Really pleased with how our laundry and kitchen splashback turned out. KPD were easy to deal with, took great care with the finer details and delivered a quality finish. Would happily use them again.",
+    "name": "Andrew S.",
+    "rating": 5
+  },
+  "redirect_from": []
+}
