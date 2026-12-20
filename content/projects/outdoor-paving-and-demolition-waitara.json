@@ -11,7 +11,16 @@
   "scope": [],
   "cover_image": "/assets/projects/uploads/after_display.png",
   "cover_alt": "Paved Area",
-  "gallery": [],
+  "gallery": [
+    {
+      "image": "/assets/projects/uploads/after_display.png",
+      "alt": "Finished Paved area"
+    },
+    {
+      "image": "/assets/projects/uploads/nighttime-rotary-clothesline-by-the-shed.png",
+      "alt": "Clothesline before removal"
+    }
+  ],
   "before_after": [
     {
       "before_caption": "Before",
@@ -23,12 +32,12 @@
       "after_alt": "Area fully Paved"
     }
   ],
+  "featured": true,
   "display_order": 100,
   "review": {
     "quote": "The KPD Projects team did a fantastic job replacing our old pavers and removing the old clothesline and rotten timber edging. They were professional, reliable and easy to communicate with throughout the entire process. The finished paving looks great, and they left everything clean and tidy. Would highly recommend KPD Projects!",
     "rating": 5,
     "name": "Jamie T."
   },
-  "redirect_from": [],
-  "featured": true
+  "redirect_from": []
 }
