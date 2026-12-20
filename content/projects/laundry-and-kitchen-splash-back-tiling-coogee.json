@@ -7,7 +7,7 @@
     "tiling"
   ],
   "location": "Coogee",
-  "summary": "Levelling and tiling of existing laundry flooring using 600 × 600mm tiles, along with installation of a kitchen subway tile splash-back, including grouting and aluminium edge trims.",
+  "summary": "Refreshed the laundry with freshly levelled flooring and new 600 × 600 mm tiles, alongside the Demolition of the existing kitchen splash-back and installation of new subway tiles, finished with neat grouting and aluminium edge trims.",
   "scope": [],
   "cover_image": "/assets/projects/uploads/after_display.jpg",
   "cover_alt": "Finished Kitchen Splash-Back",
@@ -15,6 +15,18 @@
     {
       "image": "/assets/projects/uploads/after_display.jpg",
       "alt": "Finished Kitchen Splash-Back"
+    },
+    {
+      "image": "/assets/projects/uploads/img_2823.jpg",
+      "alt": "Finished Tiled Laundry"
+    },
+    {
+      "image": "/assets/projects/uploads/before-1-.jpg",
+      "alt": "Demolished Kitchen Splach-Back"
+    },
+    {
+      "image": "/assets/projects/uploads/before-laundry-.jpg",
+      "alt": "Old Laundry Flooring"
     }
   ],
   "before_after": [
@@ -24,7 +36,7 @@
       "label": "Kitchen Splash-Back",
       "before_image": "/assets/projects/uploads/before-1-.jpg",
       "after_image": "/assets/projects/uploads/after_display.jpg",
-      "before_alt": "Bare Kitchen Splach-Back",
+      "before_alt": "Demolished Kitchen Splach-Back",
       "after_alt": "Finished Kitchen Splash-Back"
     },
     {
