@@ -1,7 +1,7 @@
 {
   "title": "Outdoor Paving and Demolition",
   "slug": "outdoor-paving-and-demolition-waitara",
-  "status": "draft",
+  "status": "published",
   "primary_category": "outdoor-works",
   "categories": [
     "outdoor-works"
@@ -23,12 +23,12 @@
       "after_alt": "Area fully Paved"
     }
   ],
-  "featured": true,
   "display_order": 100,
   "review": {
     "quote": "The KPD Projects team did a fantastic job replacing our old pavers and removing the old clothesline and rotten timber edging. They were professional, reliable and easy to communicate with throughout the entire process. The finished paving looks great, and they left everything clean and tidy. Would highly recommend KPD Projects!",
     "rating": 5,
     "name": "Jamie T."
   },
-  "redirect_from": []
+  "redirect_from": [],
+  "featured": true
 }
