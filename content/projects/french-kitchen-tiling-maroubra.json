@@ -1,0 +1,47 @@
+{
+  "title": "French Kitchen Tiling ",
+  "slug": "french-kitchen-tiling-maroubra",
+  "status": "draft",
+  "primary_category": "tiling",
+  "categories": [
+    "tiling"
+  ],
+  "location": "Maroubra",
+  "summary": "Levelled and tiled kitchen area using a French-style tile pattern, creating a distinctive finish that adds character to the space.",
+  "scope": [],
+  "cover_image": "/assets/projects/uploads/display-1-.jpg",
+  "cover_alt": "Kitchen Tiling in French Pattern",
+  "gallery": [
+    {
+      "image": "/assets/projects/uploads/display-1-.jpg",
+      "alt": "Kitchen Tiling in French Pattern"
+    },
+    {
+      "image": "/assets/projects/uploads/after-1-.jpg",
+      "alt": "Finished Kitchen Tiling"
+    },
+    {
+      "image": "/assets/projects/uploads/before-2-.jpeg",
+      "alt": "Old Kitchen Tiling With Primer"
+    }
+  ],
+  "before_after": [
+    {
+      "before_caption": "Before",
+      "after_caption": "After",
+      "label": "Kitchen Floor Tiles",
+      "before_image": "/assets/projects/uploads/before-2-.jpeg",
+      "after_image": "/assets/projects/uploads/after-1-.jpg",
+      "before_alt": "Old Kitchen Tiling With Primer",
+      "after_alt": "Finished Kitchen Tiling"
+    }
+  ],
+  "featured": true,
+  "display_order": 100,
+  "review": {
+    "quote": "The French pattern came together beautifully. Really impressed with the attention to detail and how much of a difference it has made to our kitchen.",
+    "rating": 5,
+    "name": "Renaud Q."
+  },
+  "redirect_from": []
+}
