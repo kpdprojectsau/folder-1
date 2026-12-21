@@ -1,0 +1,46 @@
+{
+  "title": "Kitchen Flooring Transformation",
+  "slug": "kitchen-flooring-transformation-cromer",
+  "status": "draft",
+  "primary_category": "tiling",
+  "categories": [
+    "tiling"
+  ],
+  "location": "Cromer",
+  "summary": "Replaced existing engineered timber kitchen flooring with new tiles, including demolition, waste disposal and installation of fibre cement underlay to provide a solid, durable foundation.",
+  "scope": [],
+  "cover_image": "/assets/projects/uploads/display_after.jpeg",
+  "cover_alt": "Completed French Pattern Kitchen Flooring",
+  "gallery": [
+    {
+      "image": "/assets/projects/uploads/display_after.jpeg",
+      "alt": "Completed French Pattern Kitchen Flooring"
+    },
+    {
+      "image": "/assets/projects/uploads/before-3-.jpeg",
+      "alt": "Existing Timber Flooring Removal"
+    },
+    {
+      "image": "/assets/projects/uploads/img_0332.jpeg",
+      "alt": "French Pattern Tile Installation"
+    }
+  ],
+  "before_after": [
+    {
+      "before_caption": "Before",
+      "after_caption": "After",
+      "before_image": "/assets/projects/uploads/before-3-.jpeg",
+      "after_image": "/assets/projects/uploads/display_after.jpeg",
+      "after_alt": "Completed French Pattern Kitchen Flooring",
+      "before_alt": "Existing Timber Flooring Removal"
+    }
+  ],
+  "featured": true,
+  "display_order": 100,
+  "review": {
+    "quote": "Couldn't be happier with our new kitchen floor. The whole process was straightforward, and the finished result looks fantastic. We'd happily use KPD Projects again.",
+    "rating": 5,
+    "name": "Samantha P."
+  },
+  "redirect_from": []
+}
