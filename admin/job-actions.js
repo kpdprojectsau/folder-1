@@ -1,17 +1,37 @@
 // Use the pinned Decap editor's normal save path for its validation, uploads and sign-in.
+// Decap's native Publish action and the job buttons must save the same visibility.
+let pendingAction;
+const publishFields = {primary_category: "primary category", location: "suburb", summary: "summary", cover_image: "cover photo", cover_alt: "cover photo description"};
+const missingPublishFields = data => Object.entries(publishFields)
+  .filter(([key]) => !data.get(key)?.trim()).map(([, label]) => label);
+
+CMS.registerEventListener({
+  name: "preSave",
+  handler: ({ entry }) => {
+    if (entry.get("collection") !== "projects") return;
+    const data = entry.get("data");
+    const status = pendingAction?.url === location.href ? pendingAction.status : "published";
+    if (status === "published") {
+      const missing = missingPublishFields(data);
+      if (missing.length) throw new Error("Before publishing, add the " + missing.join(", ") + ".");
+    }
+    return data.set("status", status);
+  }
+});
+
 CMS.registerWidget("job-actions", createClass({
   getInitialState() { return { busy: false, message: "" }; },
   async save(value) {
     if (this.state.busy) return;
     this.setState({ busy: true, message: "" });
     if (value === "published") {
-      const fields = {primary_category: "primary category", location: "suburb", summary: "summary", cover_image: "cover photo", cover_alt: "cover photo description"};
-      const missing = Object.entries(fields).filter(([key]) => !this.props.entry.getIn(["data", key])?.trim());
+      const missing = missingPublishFields(this.props.entry.get("data"));
       if (missing.length) {
-        this.setState({ busy: false, message: "Before publishing, add the " + missing.map(([,label]) => label).join(", ") + "." });
+        this.setState({ busy: false, message: "Before publishing, add the " + missing.join(", ") + "." });
         return;
       }
     }
+    pendingAction = {url: location.href, status: value};
     this.props.onChange(value);
     const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
     try {
@@ -42,6 +62,7 @@ CMS.registerWidget("job-actions", createClass({
       this.setState({ busy: false });
     }
   },
+  componentWillUnmount() { pendingAction = undefined; },
   render() {
     return h("div", { className: "job-actions", "data-fallback": this.state.message.startsWith("Use the toolbar") },
       h("p", {}, "Job status: " + (this.props.value || "draft")),
